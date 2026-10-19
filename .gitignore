@@ -1,0 +1,47 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Temporary / scratch / build outputs
+*.tmp
+*.temp
+*.part
+*.incomplete-*
+*.swp
+*~
+
+# Operating System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Output / Images / Large binaries / Media files
+*.img
+*.img.gz
+*.iso
+*.bin
+*.mkv
+*.mp4
+*.avi
+*.wav
+*.tar.gz
+*.tar
+*.7z
+*.zip
+output/
+backup/
+images/
+
+# Local archives and scratches
+old/
+scratch/
+scripts/archive/
+
+# Logs & Serial dumps
+log/
+*.log
+
+# IDE & Editor settings
+.vscode/
+.idea/

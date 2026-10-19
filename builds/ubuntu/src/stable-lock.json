@@ -1,0 +1,37 @@
+{
+  "baseline": "verified Ubuntu v16_dhcp immutable build assets",
+  "source_snapshot": "192.168.1.109:/data/disk_sea/logcode/honghe_rk3588/project/runs/v16_dhcp/assets",
+  "original_snapshot_sha256": {
+    "adapt_honghe_dtb.py": "487a3c4da85d89ca3897d8cf3a62253e52550e314a978ac7a8d202ca04c5c58c",
+    "honghe-boot-status.service": "1eef2945d43d5beeb61ea4cf41e36d7c99e9dd697f0754ee944e678f2c6f7a14",
+    "honghe-record.sh": "3aa23ec2c84e67e35630d5c5dc8a79a7fb3bc58bbe935dabe8c5bc6e601c5ec0",
+    "honghe-network-motd.sh": "e517a043d6fa74a664b944de5232b9906945769db61ceb8c26d513b94991de52",
+    "honghe-poe-network.service": "64225cefca2d46530fee22c94e1e096b19c9f178cb5bb175b7e5228c4cc9305b",
+    "verify_ip105_images.sh": "cb832702b0d5d7ff1d8ba9afd194c01fb75cbfafde3a5753e887cccb20f2d8c7",
+    "honghe-boot-status.sh": "6f379132d5af4e3bb4aeb37f9bcb7a005815eea6bc7324ba50d8e9974eefd70b",
+    "honghe-network-display.service": "e15400ee4a2b1def8a2356b5efb76f24197a068375b030f6f5bae32470837487",
+    "honghe-network-display.sh": "0edaddeb3a2dc07d178afbd3968001a4224a92ee5a120ddd9b3326adcd004440",
+    "honghe-audio-init.service": "d8e256c8c4ff212c7c0a712156413d1e77ef7586ec79ffc46a8abc67775f4f3a",
+    "build_ip105_images.sh": "f77e58f26da8dd4ee17a18e72703d5e03a7e73b36548f4f2a381977a2af8ad55",
+    "honghe-audio-init.sh": "1a77e7fbfb5e06c1bea8bfd0e289dfa589dab88131c93a15f0ab98bd8786e261",
+    "onekey_build.py": "e795b9a98467124c6e547fa1fe11fe36adecc04113b6ac645bd78dc4d8fa10fb",
+    "honghe-poe-network.sh": "716f2f873b582b8c219cd61a9713c38e3f46ce5e559f0757ad123c12a060d7a9"
+  },
+  "sha256": {
+    "adapt_honghe_dtb.py": "487a3c4da85d89ca3897d8cf3a62253e52550e314a978ac7a8d202ca04c5c58c",
+    "build_ip105_images.sh": "372b369f5b8d68d7c75761ef8cdac0c2b834bfa8c3c3243bb85ff5bfb481838f",
+    "honghe-audio-init.service": "d8e256c8c4ff212c7c0a712156413d1e77ef7586ec79ffc46a8abc67775f4f3a",
+    "honghe-audio-init.sh": "1a77e7fbfb5e06c1bea8bfd0e289dfa589dab88131c93a15f0ab98bd8786e261",
+    "honghe-boot-status.service": "1eef2945d43d5beeb61ea4cf41e36d7c99e9dd697f0754ee944e678f2c6f7a14",
+    "honghe-boot-status.sh": "6f379132d5af4e3bb4aeb37f9bcb7a005815eea6bc7324ba50d8e9974eefd70b",
+    "honghe-network-display.service": "e15400ee4a2b1def8a2356b5efb76f24197a068375b030f6f5bae32470837487",
+    "honghe-network-display.sh": "0edaddeb3a2dc07d178afbd3968001a4224a92ee5a120ddd9b3326adcd004440",
+    "honghe-network-motd.sh": "e517a043d6fa74a664b944de5232b9906945769db61ceb8c26d513b94991de52",
+    "honghe-poe-network.service": "64225cefca2d46530fee22c94e1e096b19c9f178cb5bb175b7e5228c4cc9305b",
+    "honghe-poe-network.sh": "716f2f873b582b8c219cd61a9713c38e3f46ce5e559f0757ad123c12a060d7a9",
+    "honghe-record.sh": "3aa23ec2c84e67e35630d5c5dc8a79a7fb3bc58bbe935dabe8c5bc6e601c5ec0",
+    "onekey_build.py": "f1e9bdcc5625aefc7c17424fb447ce7ec200c9952e77e3cd8665af71583507d0",
+    "verify_ip105_images.sh": "cb832702b0d5d7ff1d8ba9afd194c01fb75cbfafde3a5753e887cccb20f2d8c7"
+  },
+  "scope": "Original stable assets; only runner paths, pipeline guard and shell distro guard changed during split."
+}

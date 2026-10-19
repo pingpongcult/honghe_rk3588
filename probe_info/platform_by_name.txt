@@ -1,0 +1,16 @@
+﻿total 0
+drwxr-xr-x 2 root root 300 2026-10-07 12:56 .
+drwxr-xr-x 3 root root 380 2026-10-07 12:56 ..
+lrwxrwxrwx 1 root root  20 2026-10-07 12:56 backup -> /dev/block/mmcblk0p9
+lrwxrwxrwx 1 root root  20 2026-10-07 12:56 boot -> /dev/block/mmcblk0p7
+lrwxrwxrwx 1 root root  21 2026-10-07 12:56 cache -> /dev/block/mmcblk0p10
+lrwxrwxrwx 1 root root  20 2026-10-07 12:56 dtbo -> /dev/block/mmcblk0p5
+lrwxrwxrwx 1 root root  21 2026-10-07 12:56 metadata -> /dev/block/mmcblk0p11
+lrwxrwxrwx 1 root root  20 2026-10-07 12:56 misc -> /dev/block/mmcblk0p4
+lrwxrwxrwx 1 root root  20 2026-10-07 12:56 recovery -> /dev/block/mmcblk0p8
+lrwxrwxrwx 1 root root  20 2026-10-07 12:56 security -> /dev/block/mmcblk0p1
+lrwxrwxrwx 1 root root  21 2026-10-07 12:56 super -> /dev/block/mmcblk0p12
+lrwxrwxrwx 1 root root  20 2026-10-07 12:56 trust -> /dev/block/mmcblk0p3
+lrwxrwxrwx 1 root root  20 2026-10-07 12:56 uboot -> /dev/block/mmcblk0p2
+lrwxrwxrwx 1 root root  21 2026-10-07 12:56 userdata -> /dev/block/mmcblk0p13
+lrwxrwxrwx 1 root root  20 2026-10-07 12:56 vbmeta -> /dev/block/mmcblk0p6

@@ -1,0 +1,13 @@
+[Unit]
+Description=Display the acquired HongHe DHCP address on HDMI and serial consoles
+After=NetworkManager.service getty@tty1.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/honghe-network-display
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

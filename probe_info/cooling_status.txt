@@ -1,0 +1,8 @@
+﻿thermal-cpufreq-0
+thermal-cpufreq-1
+thermal-cpufreq-2
+thermal-devfreq-0
+0
+0
+0
+0

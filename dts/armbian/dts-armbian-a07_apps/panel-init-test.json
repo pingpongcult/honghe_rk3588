@@ -1,0 +1,13 @@
+{
+  "first_init": "passed",
+  "second_init_keeps_credentials": true,
+  "secret_file_mode": "0600",
+  "alist_database_created": true,
+  "image_mounted_readonly": true,
+  "network_namespace": "isolated",
+  "panel_http_status": {
+    "alist": 200,
+    "1panel-core": 301
+  },
+  "docker_and_casaos_runtime_tested": false
+}

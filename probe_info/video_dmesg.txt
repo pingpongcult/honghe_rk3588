@@ -1,0 +1,50 @@
+﻿[    1.323615] OF: fdt: Reserved memory: failed to reserve memory for node 'drm-cubic-lut@00000000': base 0x0000000000000000, size 0 MiB
+[    2.004277] rockchip-hdptx-phy-hdmi fed60000.hdmiphy: hdptx phy init success
+[    2.004980] rockchip-hdptx-phy-hdmi fed70000.hdmiphy: hdptx phy init success
+[    2.042045] rockchip-vop2 fdd90000.vop: [drm:vop2_bind] vp0 assign plane mask: 0x5, primary plane phy id: 2
+[    2.042055] rockchip-vop2 fdd90000.vop: [drm:vop2_bind] vp1 assign plane mask: 0xa, primary plane phy id: 3
+[    2.042069] rockchip-vop2 fdd90000.vop: [drm:vop2_bind] vp2 assign plane mask: 0x140, primary plane phy id: 8
+[    2.042076] rockchip-vop2 fdd90000.vop: [drm:vop2_bind] vp3 assign plane mask: 0x280, primary plane phy id: 9
+[    2.042083] rockchip-drm display-subsystem: failed to get hdmi0_phy_pll: -2
+[    2.042088] rockchip-drm display-subsystem: failed to get hdmi1_phy_pll: -2
+[    2.052735] rockchip-drm display-subsystem: bound fdd90000.vop (ops vop2_component_ops)
+[    2.053240] dwhdmi-rockchip fde80000.hdmi: registered ddc I2C bus driver
+[    2.053382] rockchip-drm display-subsystem: bound fde80000.hdmi (ops dw_hdmi_rockchip_ops)
+[    2.053833] dwhdmi-rockchip fdea0000.hdmi: registered ddc I2C bus driver
+[    2.053939] rockchip-drm display-subsystem: bound fdea0000.hdmi (ops dw_hdmi_rockchip_ops)
+[    2.159077] dwhdmi-rockchip fde80000.hdmi: use tmds mode
+[    2.159099] dwhdmi-rockchip fde80000.hdmi: use tmds mode
+[    2.273505] rockchip-drm display-subsystem: [drm] fb0: rockchipdrmfb frame buffer device
+[    2.273857] [drm] Initialized rockchip 3.0.0 20140818 for display-subsystem on minor 0
+[    2.850517] rk_hdmirx fdee0000.hdmirx-controller: No reserved memory for HDMIRX, use default CMA
+[    2.850554] rk_hdmirx fdee0000.hdmirx-controller: hdmirx_probe: cpu_aff:0x400, Bound_cpu:4, wdt_cfg_bound_cpu:5
+[    2.851091] rk_hdmirx fdee0000.hdmirx-controller: hdmirx_audio_interrupts_setup: 0
+[    2.852085] rk_hdmirx fdee0000.hdmirx-controller: rk_hdmirx_hdcp_register success
+[    2.852133] rk_hdmirx fdee0000.hdmirx-controller: fdee0000.hdmirx-controller driver probe ok!
+[    2.946109] input: rockchip-hdmi0 rockchip-hdmi0 as /devices/platform/hdmi0-sound/sound/card0/input1
+[    2.947428] input: rockchip-hdmi1 rockchip-hdmi1 as /devices/platform/hdmi1-sound/sound/card1/input2
+[    3.006492] LT6911UXC 4-002b: driver version: 00.01.03
+[    3.440243] LT6911UXC 4-002b: multi dev left: mipi4, multi dev right: mipi2, combile mipi2, dev num: 2
+[    3.448083] LT6911UXC 4-002b: chipid ok, id:0x417, fw_ver:0x23071001
+[    3.884246] lipeiyang [lt6911uxc_probe][1505]
+[    3.888804] lipeiyang lt6911 [lt6911uxc_config_hpd][552]plugin[0]
+[    3.888838] m00_b_LT6911UXC 4-002b: lt6911uxc found @ 0x56 (rk3x-i2c)
+[    3.952558] rockchip-dmc dmc: hdmirx_rate = 2112000000
+[    3.965521] rockchip-csi2-dphy csi2-dphy0: dphy0 matches m00_b_LT6911UXC 4-002b:bus type 5
+[    3.996498] [drm] Initialized rknpu 0.8.2 20220829 for fdab0000.npu on minor 1
+[    4.032368] #0: rockchip-hdmi0
+[    4.032377] #1: rockchip-hdmi1
+[    4.032391] #3: rockchip,hdmiin
+[    4.032397] #4: lt6911,hdmiin
+[    5.204757] rk_hdmirx fdee0000.hdmirx-controller: hdmirx_cancel_cpu_limit_freq freq qos nod add
+[    7.823636] dwhdmi-rockchip fde80000.hdmi: use tmds mode
+[    9.594822] fdee0000.hdmirx-controller: hdmirx_query_dv_timings port has no link!
+[    9.606035] fdee0000.hdmirx-controller: hdmirx_query_dv_timings port has no link!
+[    9.617360] fdee0000.hdmirx-controller: hdmirx_query_dv_timings port has no link!
+[    9.628641] fdee0000.hdmirx-controller: hdmirx_query_dv_timings port has no link!
+[    9.639771] fdee0000.hdmirx-controller: hdmirx_query_dv_timings port has no link!
+[    9.651037] fdee0000.hdmirx-controller: hdmirx_query_dv_timings port has no link!
+[   12.476875] dwhdmi-rockchip fde80000.hdmi: use tmds mode
+[   15.180094] Freeing drm_logo memory: 604K
+[   19.810270] type=1400 audit(1791348983.493:64): avc: denied { open } for comm="system_server" path="/sys/devices/platform/fdee0000.hdmirx-controller/hdmirx/hdmirx/edid" dev="sysfs" ino=40559 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[   19.810334] type=1400 audit(1791348983.493:65): avc: denied { getattr } for comm="system_server" path="/sys/devices/platform/fdee0000.hdmirx-controller/hdmirx/hdmirx/edid" dev="sysfs" ino=40559 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1

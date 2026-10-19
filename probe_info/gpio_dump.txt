@@ -1,0 +1,39 @@
+﻿gpiochip0: GPIOs 0-31, parent: platform/fd8a0000.gpio, gpio0:
+ gpio-15  (                    |otg-switch-con      ) out lo ACTIVE LOW
+ gpio-20  (                    |red_led_h           ) out hi 
+ gpio-21  (                    |rj_det              ) in  hi 
+
+gpiochip1: GPIOs 32-63, parent: platform/fec20000.gpio, gpio1:
+ gpio-34  (                    |fan_power           ) out hi 
+ gpio-39  (                    |watchdog-feed       ) out lo 
+ gpio-41  (                    |hdmirx-det          ) in  hi ACTIVE LOW
+ gpio-42  (                    |hdmi-pwd-h          ) out hi 
+ gpio-43  (                    |snps,reset          ) out hi ACTIVE LOW
+ gpio-44  (                    |lt8631-pwd-h        ) out lo ACTIVE LOW
+ gpio-46  (                    |hdmirx-hpdin        ) out lo ACTIVE LOW
+ gpio-52  (                    |ospcn1-pwd-h        ) out hi 
+ gpio-61  (                    |hp-det              ) in  hi ACTIVE LOW
+
+gpiochip2: GPIOs 64-95, parent: platform/fec30000.gpio, gpio2:
+ gpio-83  (                    |hdmi1-tx-h          ) out hi 
+ gpio-84  (                    |hdmi0-tx-h          ) out hi 
+
+gpiochip3: GPIOs 96-127, parent: platform/fec40000.gpio, gpio3:
+ gpio-105 (                    |reset               ) out hi 
+ gpio-106 (                    |PI6C557_pwd_h       ) out hi 
+ gpio-108 (                    |cs5263-2-pwd-h      ) out hi 
+ gpio-109 (                    |pi3-h               ) out hi 
+ gpio-110 (                    |hub-rst-h           ) out hi 
+
+gpiochip4: GPIOs 128-159, parent: platform/fec50000.gpio, gpio4:
+ gpio-130 (                    |reset               ) out hi 
+ gpio-133 (                    |reset               ) out hi 
+ gpio-138 (                    |sysfs               ) in  hi 
+ gpio-139 (                    |sysfs               ) in  hi 
+ gpio-152 (                    |usb30-pwd-h         ) out hi 
+ gpio-154 (                    |otg-pwr-con         ) out hi 
+ gpio-155 (                    |pcie_pwd_h          ) in  hi 
+ gpio-156 (                    |plugin-det          ) in  lo 
+ gpio-157 (                    |power               ) out hi 
+
+gpiochip5: GPIOs 509-511, parent: platform/rk806-pinctrl.4.auto, rk806-gpio, can sleep:

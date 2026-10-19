@@ -1,0 +1,22 @@
+﻿
+lrwxrwxrwx 1 root root 0 2026-10-07 13:08 /sys/class/thermal/cooling_device0 -> ../../devices/virtual/thermal/cooling_device0
+lrwxrwxrwx 1 root root 0 2026-10-07 13:08 /sys/class/thermal/cooling_device1 -> ../../devices/virtual/thermal/cooling_device1
+lrwxrwxrwx 1 root root 0 2026-10-07 13:08 /sys/class/thermal/cooling_device2 -> ../../devices/virtual/thermal/cooling_device2
+lrwxrwxrwx 1 root root 0 2026-10-07 13:08 /sys/class/thermal/cooling_device3 -> ../../devices/virtual/thermal/cooling_device3
+
+/sys/class/hwmon:
+total 0
+drwxr-xr-x  2 root root 0 2026-10-07 13:08 .
+drwxr-xr-x 85 root root 0 2026-10-07 12:56 ..
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon0 -> ../../devices/virtual/power_supply/test_ac/hwmon0
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon1 -> ../../devices/virtual/thermal/thermal_zone7/hwmon1
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon10 -> ../../devices/virtual/thermal/thermal_zone5/hwmon10
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon11 -> ../../devices/virtual/thermal/thermal_zone6/hwmon11
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon2 -> ../../devices/virtual/power_supply/test_battery/hwmon2
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon3 -> ../../devices/virtual/power_supply/test_usb/hwmon3
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon4 -> ../../devices/platform/pwm-fan/hwmon/hwmon4
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon5 -> ../../devices/virtual/thermal/thermal_zone0/hwmon5
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon6 -> ../../devices/virtual/thermal/thermal_zone1/hwmon6
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon7 -> ../../devices/virtual/thermal/thermal_zone2/hwmon7
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon8 -> ../../devices/virtual/thermal/thermal_zone3/hwmon8
+lrwxrwxrwx  1 root root 0 2026-10-07 13:08 hwmon9 -> ../../devices/virtual/thermal/thermal_zone4/hwmon9

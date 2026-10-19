@@ -1,0 +1,5 @@
+﻿lspci: Unknown option 'vvv' (see "lspci --help")
+11:00.0 Class 0200: 10ec:8168
+10:00.0 Class 0604: 1d87:3588
+01:00.0 Class 0200: 10ec:8168
+00:00.0 Class 0604: 1d87:3588

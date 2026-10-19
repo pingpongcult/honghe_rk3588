@@ -1,0 +1,19 @@
+$ docker --version
+Docker version 20.10.24+dfsg1, build 297e128
+
+$ docker compose version
+Docker Compose version v2.39.4
+
+$ ifconfig --version
+net-tools 2.10
+
+$ chronyd -v
+chronyd (chrony) version 4.3 (+CMDMON +NTP +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +ASYNCDNS +NTS +SECHASH +IPV6 -DEBUG)
+
+$ alist version
+Built At: 2026-09-03 03:35:48 +0000
+Go Version: go1.26.6 linux/arm64
+Author: Xhofe <i@nn.ci>
+Commit ID: 3e49fa46
+Version: v3.64.0
+WebVersion: 3.64.0

@@ -1,0 +1,73 @@
+﻿lo        Link encap:Local Loopback  
+          inet addr:127.0.0.1  Mask:255.0.0.0 
+          inet6 addr: ::1/128 Scope: Host
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+          RX packets:34 errors:0 dropped:0 overruns:0 frame:0 
+          TX packets:34 errors:0 dropped:0 overruns:0 carrier:0 
+          collisions:0 txqueuelen:1000 
+          RX bytes:3860 TX bytes:3860 
+
+dummy0    Link encap:Ethernet  HWaddr ce:c5:6d:14:79:b8
+          inet6 addr: fe80::ccc5:6dff:fe14:79b8/64 Scope: Link
+          UP BROADCAST RUNNING NOARP  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0 
+          TX packets:79 errors:0 dropped:0 overruns:0 carrier:0 
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 TX bytes:14794 
+
+eth0      Link encap:Ethernet  HWaddr ec:d6:8a:f2:5e:56  Driver rk_gmac-dwmac
+          UP BROADCAST MULTICAST  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0 
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0 
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 TX bytes:0 
+          Interrupt:130 
+
+ip_vti0   Link encap:UNSPEC  
+          NOARP  MTU:1480  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0 
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0 
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 TX bytes:0 
+
+ip6_vti0  Link encap:UNSPEC  
+          NOARP  MTU:1364  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0 
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0 
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 TX bytes:0 
+
+sit0      Link encap:IPv6-in-IPv4  
+          NOARP  MTU:1480  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0 
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0 
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 TX bytes:0 
+
+ip6tnl0   Link encap:UNSPEC  
+          NOARP  MTU:1452  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0 
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0 
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 TX bytes:0 
+
+poe1      Link encap:Ethernet  HWaddr ec:d6:8a:f2:5e:58  Driver r8168
+          UP BROADCAST MULTICAST  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0 
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0 
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 TX bytes:0 
+          Interrupt:171 Base address:0xf000 
+
+poe2      Link encap:Ethernet  HWaddr ec:d6:8a:f2:5e:57  Driver r8168
+          inet addr:192.168.1.6  Bcast:192.168.1.255  Mask:255.255.255.0 
+          inet6 addr: 2408:8240:631:2bb0:5a66:ea57:e9a5:d39f/64 Scope: Global
+          inet6 addr: 2408:8240:631:2bb0:b381:f2f8:fa49:89a/64 Scope: Global
+          inet6 addr: fe80::4f81:30dd:4796:daf/64 Scope: Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:892 errors:0 dropped:44 overruns:0 frame:0 
+          TX packets:962 errors:0 dropped:0 overruns:0 carrier:0 
+          collisions:0 txqueuelen:1000 
+          RX bytes:66773 TX bytes:139324 
+          Interrupt:172 Base address:0x7000 
+

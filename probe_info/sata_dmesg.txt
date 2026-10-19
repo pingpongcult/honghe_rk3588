@@ -1,0 +1,65 @@
+﻿[    1.493852] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+[    1.575435] Memory: 7320572K/8108032K available (19582K kernel code, 3960K rwdata, 11308K rodata, 1344K init, 943K bss, 263172K reserved, 524288K cma-reserved)
+[    1.783254] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    1.937205] SCSI subsystem initialized
+[    1.937218] libata version 3.00 loaded.
+[    1.996503] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 242)
+[    2.287909] SCSI Media Changer driver v0.25 
+[    2.288511] ahci fe220000.sata: supply ahci not found, using dummy regulator
+[    2.288563] ahci fe220000.sata: supply phy not found, using dummy regulator
+[    2.288743] ahci fe220000.sata: supply target not found, using dummy regulator
+[    2.288805] ahci fe220000.sata: forcing port_map 0x0 -> 0x1
+[    2.288826] ahci fe220000.sata: AHCI 0001.0300 32 slots 1 ports 6 Gbps 0x1 impl platform mode
+[    2.288833] ahci fe220000.sata: flags: ncq sntf pm led clo only pmp fbs pio slum part ccc apst 
+[    2.288841] ahci fe220000.sata: port 0 can do FBS, forcing FBSCP
+[    2.289571] scsi host0: ahci
+[    2.289679] ata1: SATA max UDMA/133 mmio [mem 0xfe220000-0xfe220fff] port 0x100 irq 132
+[    2.792532] usbcore: registered new interface driver ums-datafab
+[    2.932743] liuyiming 0a  p1204_i2c_write temp_data: 0xf0 0x0 0x0 0x77 0x77 0xff 0x0
+[    2.934528] liuyiming  1 p1204_i2c_write temp_data: 0x0 0x0 0xf0 0x44 0x44 0xaa 0x0
+[    2.935617] liuyiming 0a  p1204_i2c_write temp_data: 0xf0 0x0 0x0 0x77 0x77 0xff 0x0
+[    2.937403] liuyiming  1 p1204_i2c_write temp_data: 0x0 0x0 0xf0 0x44 0x44 0xaa 0x0
+[    4.026085] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    5.023629] ata1: SATA link up 6.0 Gbps (SStatus 133 SControl 300)
+[    5.115612] ata1.00: ATA-10: ST1000LM048-2E7172, 0001, max UDMA/133
+[    5.115657] ata1.00: 1953525168 sectors, multi 16: LBA48 NCQ (depth 32)
+[    5.156133] ata1.00: configured for UDMA/133
+[    5.157382] scsi 0:0:0:0: Direct-Access     ATA      ST1000LM048-2E71 0001 PQ: 0 ANSI: 5
+[    5.159396] sd 0:0:0:0: Attached scsi generic sg0 type 0
+[    5.191703] sd 0:0:0:0: [sda] Attached SCSI disk
+[    5.324843] init: [libfs_mgr]superblock s_max_mnt_count:65535,/dev/block/by-name/metadata
+[    5.331709] EXT4-fs (mmcblk0p11): mounted filesystem with ordered data mode. Opts: errors=remount-ro,nomblk_io_submit
+[    5.331736] ext4 filesystem being mounted at /metadata supports timestamps until 2038 (0x7fffffff)
+[    5.331808] init: [libfs_mgr]check_fs(): mount(/dev/block/by-name/metadata,/metadata,ext4)=0: Success
+[    5.333451] init: [libfs_mgr]umount_retry(): unmount(/metadata) succeeded
+[    5.335224] EXT4-fs (mmcblk0p11): mounted filesystem with ordered data mode. Opts: discard
+[    5.335241] ext4 filesystem being mounted at /metadata supports timestamps until 2038 (0x7fffffff)
+[    5.335274] init: [libfs_mgr]__mount(source=/dev/block/by-name/metadata,target=/metadata,type=ext4)=0: Success
+[    5.469611] F2FS-fs (dm-7): recover fsync data on readonly fs
+[    7.037818] EXT4-fs (mmcblk0p10): mounted filesystem with ordered data mode. Opts: errors=remount-ro,nomblk_io_submit
+[    7.066033] EXT4-fs (mmcblk0p10): mounted filesystem with ordered data mode. Opts: noauto_da_alloc,discard
+[    8.193952] vdc: Command: checkpoint restoreCheckpoint /dev/block/by-name/userdata Failed: Status(-8, EX_SERVICE_SPECIFIC): '22: No magic'
+[    8.236374] EXT4-fs (mmcblk0p13): mounted filesystem with ordered data mode. Opts: errors=remount-ro,nomblk_io_submit
+[    8.294447] e2fsck: /dev/block/by-name/userdata: 12/694960 files (0.0% non-contiguous), 103455/2778360 blocks
+[    8.360726] EXT4-fs (mmcblk0p13): mounted filesystem with ordered data mode. Opts: discard,noauto_da_alloc,data=ordered,user_xattr,barrier=1
+[    8.522227] apexd: This device does not support updatable APEX. Exiting
+[    8.811217] apexd: This device does not support updatable APEX. Exiting
+[    8.977288] init: Verified that /data/nfc has the encryption policy 79a3a6fb6023417c371b6be5d72b1ca1 v2 modes 1/4 flags 0x2
+[    8.977374] init: Verified that /data/nfc/param has the encryption policy 79a3a6fb6023417c371b6be5d72b1ca1 v2 modes 1/4 flags 0x2
+[   20.899569] logd: start watching /data/system/packages.list ...
+[   26.254696] init: starting service 'exec 17 (/bin/rm -rf /data/per_boot)'...
+[   26.255754] init: SVC_EXEC service 'exec 17 (/bin/rm -rf /data/per_boot)' pid 1495 (uid 1000 gid 1000+0 context default) started; waiting...
+[   26.269098] init: Service 'exec 17 (/bin/rm -rf /data/per_boot)' (pid 1495) exited with status 0 waiting took 0.013000 seconds
+[   26.269136] init: Sending signal 9 to service 'exec 17 (/bin/rm -rf /data/per_boot)' (pid 1495) process group...
+[   26.270689] init: Encryption policy of /data/per_boot set to e57fcdbc41169590c392928f4f759ab9 v2 modes 1/4 flags 0x2
+[   26.833044] EXT4-fs (sda): mounted filesystem with ordered data mode. Opts: (null)
+[   26.868850] type=1400 audit(1791348996.669:94): avc: denied { read write open } for comm="Future_IO_1" path="/data/cache/kv/kv_memory_id" dev="mmcblk0p13" ino=523270 scontext=u:r:system_app:s0 tcontext=u:object_r:cache_file:s0 tclass=file permissive=1
+[   37.028582] type=1400 audit(1791349006.829:533): avc: denied { getattr } for comm="Binder:1087_3" path="/data/honghe_dispatchMouse_ops" dev="mmcblk0p13" ino=14 scontext=u:r:system_app:s0 tcontext=u:object_r:system_data_root_file:s0 tclass=file permissive=1
+[   37.028853] type=1400 audit(1791349006.829:534): avc: denied { read } for comm="Binder:1087_3" name="honghe_dispatchMouse_ops" dev="mmcblk0p13" ino=14 scontext=u:r:system_app:s0 tcontext=u:object_r:system_data_root_file:s0 tclass=file permissive=1
+[   37.028994] type=1400 audit(1791349006.829:535): avc: denied { open } for comm="Binder:1087_3" path="/data/honghe_dispatchMouse_ops" dev="mmcblk0p13" ino=14 scontext=u:r:system_app:s0 tcontext=u:object_r:system_data_root_file:s0 tclass=file permissive=1
+[   37.029067] type=1400 audit(1791349006.829:536): avc: denied { write } for comm="Binder:1087_3" name="honghe_dispatchMouse_ops" dev="mmcblk0p13" ino=14 scontext=u:r:system_app:s0 tcontext=u:object_r:system_data_root_file:s0 tclass=file permissive=1
+[   37.029732] type=1400 audit(1791349006.829:537): avc: denied { append } for comm="Binder:1087_5" name="honghe_dispatchMouse_ops" dev="mmcblk0p13" ino=14 scontext=u:r:system_app:s0 tcontext=u:object_r:system_data_root_file:s0 tclass=file permissive=1
+[   47.028248] type=1400 audit(1791349016.829:538): avc: denied { getattr } for comm="Binder:1087_3" path="/data/honghe_dispatchMouse_ops" dev="mmcblk0p13" ino=14 scontext=u:r:system_app:s0 tcontext=u:object_r:system_data_root_file:s0 tclass=file permissive=1
+[   47.028501] type=1400 audit(1791349016.829:539): avc: denied { read } for comm="Binder:1087_3" name="honghe_dispatchMouse_ops" dev="mmcblk0p13" ino=14 scontext=u:r:system_app:s0 tcontext=u:object_r:system_data_root_file:s0 tclass=file permissive=1
+[   47.028668] type=1400 audit(1791349016.829:540): avc: denied { open } for comm="Binder:1087_3" path="/data/honghe_dispatchMouse_ops" dev="mmcblk0p13" ino=14 scontext=u:r:system_app:s0 tcontext=u:object_r:system_data_root_file:s0 tclass=file permissive=1
+[   47.028741] type=1400 audit(1791349016.829:541): avc: denied { write } for comm="Binder:1087_3" name="honghe_dispatchMouse_ops" dev="mmcblk0p13" ino=14 scontext=u:r:system_app:s0 tcontext=u:object_r:system_data_root_file:s0 tclass=file permissive=1

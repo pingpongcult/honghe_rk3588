@@ -1,0 +1,18 @@
+﻿ce:c5:6d:14:79:b8
+ec:d6:8a:f2:5e:56
+00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00
+00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00
+00:00:00:00
+00:00:00:00:00:00
+ec:d6:8a:f2:5e:58
+ec:d6:8a:f2:5e:57
+00:00:00:00
+cat: /sys/class/net/dummy0/speed: Invalid argument
+-1
+cat: /sys/class/net/ip6_vti0/speed: Invalid argument
+cat: /sys/class/net/ip6tnl0/speed: Invalid argument
+cat: /sys/class/net/ip_vti0/speed: Invalid argument
+cat: /sys/class/net/lo/speed: Invalid argument
+-1
+1000
+cat: /sys/class/net/sit0/speed: Invalid argument

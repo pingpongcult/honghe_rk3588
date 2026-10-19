@@ -1,0 +1,48 @@
+﻿[    1.257553] Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    1.736283] arch_timer: cp15 timer(s) running at 24.00MHz (phys).
+[    1.996890] rockchip-csi2-dphy-hw fedc0000.csi2-dphy0-hw: csi2 dphy hw probe successfully!
+[    1.996953] rockchip-csi2-dphy-hw fedc8000.csi2-dphy1-hw: csi2 dphy hw probe successfully!
+[    2.004277] rockchip-hdptx-phy-hdmi fed60000.hdmiphy: hdptx phy init success
+[    2.004980] rockchip-hdptx-phy-hdmi fed70000.hdmiphy: hdptx phy init success
+[    2.042045] rockchip-vop2 fdd90000.vop: [drm:vop2_bind] vp0 assign plane mask: 0x5, primary plane phy id: 2
+[    2.042055] rockchip-vop2 fdd90000.vop: [drm:vop2_bind] vp1 assign plane mask: 0xa, primary plane phy id: 3
+[    2.042069] rockchip-vop2 fdd90000.vop: [drm:vop2_bind] vp2 assign plane mask: 0x140, primary plane phy id: 8
+[    2.042076] rockchip-vop2 fdd90000.vop: [drm:vop2_bind] vp3 assign plane mask: 0x280, primary plane phy id: 9
+[    2.042083] rockchip-drm display-subsystem: failed to get hdmi0_phy_pll: -2
+[    2.042088] rockchip-drm display-subsystem: failed to get hdmi1_phy_pll: -2
+[    2.288563] ahci fe220000.sata: supply phy not found, using dummy regulator
+[    2.305526] rk_gmac-dwmac fe1b0000.ethernet: IRQ eth_lpi not found
+[    2.305745] rk_gmac-dwmac fe1b0000.ethernet: no regulator found
+[    2.305751] rk_gmac-dwmac fe1b0000.ethernet: clock input or output? (input).
+[    2.305756] rk_gmac-dwmac fe1b0000.ethernet: TX delay(0x38).
+[    2.305761] rk_gmac-dwmac fe1b0000.ethernet: Can not read property: rx_delay.
+[    2.305766] rk_gmac-dwmac fe1b0000.ethernet: set rx_delay to 0xffffffff
+[    2.305780] rk_gmac-dwmac fe1b0000.ethernet: integrated PHY? (no).
+[    2.305785] rk_gmac-dwmac fe1b0000.ethernet: cannot get clock mac_clk_rx
+[    2.305790] rk_gmac-dwmac fe1b0000.ethernet: cannot get clock mac_clk_tx
+[    2.305803] rk_gmac-dwmac fe1b0000.ethernet: cannot get clock clk_mac_speed
+[    2.305807] rk_gmac-dwmac fe1b0000.ethernet: clock input from PHY
+[    2.306020] rk_gmac-dwmac fe1b0000.ethernet: init for RGMII_RXID
+[    2.306088] rk_gmac-dwmac fe1b0000.ethernet: User ID: 0x30, Synopsys ID: 0x51
+[    2.306093] rk_gmac-dwmac fe1b0000.ethernet: \x09DWMAC4/5
+[    2.306098] rk_gmac-dwmac fe1b0000.ethernet: DMA HW capability register supported
+[    2.306103] rk_gmac-dwmac fe1b0000.ethernet: RX Checksum Offload Engine supported
+[    2.306107] rk_gmac-dwmac fe1b0000.ethernet: TX Checksum insertion supported
+[    2.306111] rk_gmac-dwmac fe1b0000.ethernet: Wake-Up On Lan supported
+[    2.306139] rk_gmac-dwmac fe1b0000.ethernet: TSO supported
+[    2.306143] rk_gmac-dwmac fe1b0000.ethernet: Enable RX Mitigation via HW Watchdog Timer
+[    2.306148] rk_gmac-dwmac fe1b0000.ethernet: Enabled Flow TC (entries=2)
+[    2.306152] rk_gmac-dwmac fe1b0000.ethernet: TSO feature enabled
+[    2.306157] rk_gmac-dwmac fe1b0000.ethernet: Using 32 bits DMA width
+[    3.965521] rockchip-csi2-dphy csi2-dphy0: dphy0 matches m00_b_LT6911UXC 4-002b:bus type 5
+[    3.966644] rockchip-csi2-dphy csi2-dphy0: csi2 dphy0 probe successfully!
+[    5.159155] sd 0:0:0:0: [sda] 4096-byte physical blocks
+[    9.068323] liuyiming f_hid_opts_report_desc_store g_x_physical_maximum: 0
+[    9.068328] liuyiming f_hid_opts_report_desc_store g_y_physical_maximum: 0
+[   14.097067] type=1400 audit(1791348977.780:59): avc: denied { open } for comm="android.ui" path="/sys/devices/platform/fd5d0000.syscon/fd5d0000.syscon:usb2-phy@0/extcon/extcon0/state" dev="sysfs" ino=26425 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[   14.097133] type=1400 audit(1791348977.780:60): avc: denied { getattr } for comm="android.ui" path="/sys/devices/platform/fd5d0000.syscon/fd5d0000.syscon:usb2-phy@0/extcon/extcon0/state" dev="sysfs" ino=26425 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[   21.257121] rk_gmac-dwmac fe1b0000.ethernet eth0: PHY [stmmac-0:01] driver [Generic PHY] (irq=POLL)
+[   21.259043] rk_gmac-dwmac fe1b0000.ethernet eth0: No Safety Features support found
+[   21.259054] rk_gmac-dwmac fe1b0000.ethernet eth0: IEEE 1588-2008 Advanced Timestamp supported
+[   21.259230] rk_gmac-dwmac fe1b0000.ethernet eth0: registered PTP clock
+[   21.259363] rk_gmac-dwmac fe1b0000.ethernet eth0: configuring for phy/rgmii-rxid link mode

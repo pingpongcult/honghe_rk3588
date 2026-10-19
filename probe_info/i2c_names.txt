@@ -1,0 +1,17 @@
+﻿rk8602
+spirit_mcu
+hym8563
+es8316
+lt6911uxc
+p1204d
+p1204d_2
+rk8602
+rk8603
+rk3x-i2c
+ddc
+rk3x-i2c
+rk3x-i2c
+rk3x-i2c
+rk3x-i2c
+rk3x-i2c
+ddc

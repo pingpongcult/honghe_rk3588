@@ -1,0 +1,13 @@
+[Unit]
+Description=HongHe periodic ventilation and temperature guard
+After=systemd-modules-load.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/honghe-fan-cycle
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

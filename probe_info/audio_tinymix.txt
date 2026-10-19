@@ -1,0 +1,10 @@
+﻿Mixer name: 'rockchip-hdmi0'
+Number of controls: 6
+ctl	type	num	name                                     value
+
+0	ENUM	1	I2STDM Digital Loopback Mode             Disabled
+1	BOOL	1	rockchip-hdmi0 Jack                      Off
+2	INT	8	Playback Channel Map                     0 0 0 0 0 0 0 0
+3	IEC958	1	IEC958 Playback Mask                     unknown
+4	IEC958	1	IEC958 Playback Default                  unknown
+5	BYTE	128	ELD                                       00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00

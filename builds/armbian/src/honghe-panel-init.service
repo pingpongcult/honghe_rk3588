@@ -1,0 +1,12 @@
+[Unit]
+Description=Initialize device-local 1Panel and AList accounts
+After=local-fs.target
+Before=1panel-core.service 1panel-agent.service alist.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/honghe-panel-init
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

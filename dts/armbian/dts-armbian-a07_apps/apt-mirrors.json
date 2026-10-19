@@ -1,0 +1,15 @@
+{
+  "mirrors": {
+    "debian": "https://mirrors.ustc.edu.cn/debian",
+    "security": "https://mirrors.ustc.edu.cn/debian-security",
+    "armbian": "https://mirrors.ustc.edu.cn/armbian"
+  },
+  "active_sources": {
+    "etc/apt/sources.list.d/armbian.sources": "Types: deb\nURIs: https://mirrors.ustc.edu.cn/armbian\nSuites: bookworm\nComponents: main bookworm-utils bookworm-desktop\nSigned-By: /usr/share/keyrings/armbian-archive-keyring.gpg\n",
+    "etc/apt/sources.list.d/debian.sources": "Types: deb\nURIs: https://mirrors.ustc.edu.cn/debian\nSuites: bookworm bookworm-updates bookworm-backports\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\nTypes: deb\nURIs: https://mirrors.ustc.edu.cn/debian-security\nSuites: bookworm-security\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n"
+  },
+  "apt_update_status": 0,
+  "signature_verification": "APT default verification retained",
+  "disabled_repository": "https://github.armbian.com/configng",
+  "original_sources_backup": "/etc/honghe/original-apt"
+}

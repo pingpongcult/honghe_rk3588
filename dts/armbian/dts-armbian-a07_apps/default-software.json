@@ -1,0 +1,35 @@
+{
+  "versions": {
+    "casaos": "v0.4.15",
+    "1panel": "v2.3.2",
+    "compose": "v2.39.4",
+    "alist": "v3.64.0"
+  },
+  "archive_sha256": {
+    "linux-arm64-casaos-gateway-v0.4.9-alpha4.tar.gz": "9fb893eab310996d88ffab7081f3e026d92aa4d27e51b8c2ee5ce19171b42ab9",
+    "linux-arm64-casaos-message-bus-v0.4.4-3-alpha2.tar.gz": "9ea763674a21340c874397aa81fa5fde7e4d5ada574b14fe88871956fa066ecf",
+    "linux-arm64-casaos-user-service-v0.4.8.tar.gz": "5396e92f74398801915f446c179cc18b949e0be0a3667bbb104ac9f2c650dfca",
+    "linux-arm64-casaos-local-storage-v0.4.4.tar.gz": "b023987bf24251ede5c7d57bdbbe4b8f6ed12cfdbe1ad9e7704bb8f15ac382d2",
+    "linux-arm64-casaos-app-management-v0.4.10-alpha2.tar.gz": "014437d988f072b95cc0dd14f9df4a7b49bdc980a2a4a6bb05d8acea6abaa984",
+    "linux-arm64-casaos-v0.4.15.tar.gz": "9d5fa2c46278f83b08b2611599a0f1fe15cfcf27ca89aa8d2daa8f88d3dd0a26",
+    "linux-arm64-casaos-cli-v0.4.4-3-alpha1.tar.gz": "30f05faa9607c59942d149d31fac15b7c13a19f2b785d937605f0fdc246a47fb",
+    "linux-all-casaos-v0.4.25.tar.gz": "390d399ba89aeba9ce2747ea58348acb0c86740fb55a6e617eb42a1d3f715bf5",
+    "linux-all-appstore-v0.4.5.tar.gz": "4f346a057097c09706813052c3ef5d0ef49b609aea320b4fcf3af7609b3957b5",
+    "1panel-v2.3.2-linux-arm64.tar.gz": "e147b2ad27053eaef25db41779368a28d31ca2aa79221b37ce5ed62b9e5fa054",
+    "alist-linux-arm64.tar.gz": "e257b20b51ca23284ccf28b91a974651541a4bade16d63674c2f22723cb5d378",
+    "docker-compose-linux-aarch64": "49082844b87f03cdcd5f5bbef1ba8c9c897b7a2dfb80cea18d61ec8ca6117e0c"
+  },
+  "ports": {
+    "casaos": 8080,
+    "1panel": 10086,
+    "alist": 5244
+  },
+  "docker_mirrors": [
+    "https://docker.1ms.run",
+    "https://docker.1panel.live"
+  ],
+  "docker_data_root": "/data/docker",
+  "credentials": "Generated on first target boot only",
+  "casaos_bond_patch": true,
+  "runtime_tested_on_new_image": false
+}

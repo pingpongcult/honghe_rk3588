@@ -1,0 +1,16 @@
+﻿soc-thermal
+bigcore0-thermal
+bigcore1-thermal
+littlecore-thermal
+center-thermal
+gpu-thermal
+npu-thermal
+test_battery
+39769
+39769
+39769
+39769
+38846
+38846
+38846
+2600

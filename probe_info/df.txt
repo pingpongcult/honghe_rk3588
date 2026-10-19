@@ -1,0 +1,20 @@
+﻿Filesystem            Size Used Avail Use% Mounted on
+tmpfs                 3.7G 1.1M  3.7G   1% /dev
+tmpfs                 3.7G    0  3.7G   0% /mnt
+/dev/block/mmcblk0p11  11M 120K   11M   2% /metadata
+/dev/block/dm-0       1.1G 1.1G  3.5M 100% /
+/dev/block/dm-7       396M 148K  396M   1% /mnt/scratch
+overlay               396M 148K  396M   1% /system
+overlay               396M 148K  396M   1% /vendor
+overlay               396M 148K  396M   1% /odm
+overlay               396M 148K  396M   1% /system_ext
+overlay               396M 148K  396M   1% /vendor_dlkm
+overlay               396M 148K  396M   1% /odm_dlkm
+overlay               396M 148K  396M   1% /product
+tmpfs                 3.7G 8.0K  3.7G   1% /apex
+tmpfs                 3.7G 576K  3.7G   1% /linkerconfig
+/dev/block/mmcblk0p10 356M 532K  355M   1% /cache
+/dev/block/mmcblk0p13  10G  65M   10G   1% /data
+tmpfs                 3.7G    0  3.7G   0% /data_mirror
+/dev/fuse              10G  65M   10G   1% /mnt/user/0/emulated
+/dev/block/sda        916G  76M  916G   1% /data/sata

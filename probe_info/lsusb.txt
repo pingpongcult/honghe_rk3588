@@ -1,0 +1,12 @@
+﻿Bus 005 Device 001: ID 1d6b:0002
+Bus 003 Device 001: ID 1d6b:0001
+Bus 002 Device 002: ID 1a40:0101
+Bus 001 Device 001: ID 1d6b:0002
+Bus 006 Device 001: ID 1d6b:0003
+Bus 001 Device 002: ID 0bda:5411
+Bus 002 Device 003: ID 04e2:1410
+Bus 004 Device 001: ID 1d6b:0001
+Bus 002 Device 001: ID 1d6b:0002
+Bus 001 Device 004: ID 093a:2510
+Bus 001 Device 003: ID 1a2c:7fff
+Bus 006 Device 002: ID 0bda:0411

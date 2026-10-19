@@ -1,0 +1,9 @@
+[Unit]
+Description=Initialize HongHe analog headphone mixer once
+After=sound.target
+Wants=sound.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/honghe-audio-init
+[Install]
+WantedBy=multi-user.target

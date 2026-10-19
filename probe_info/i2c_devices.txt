@@ -1,0 +1,8 @@
+﻿i2c-3	i2c       	rk3x-i2c                        	I2C Adapter
+i2c-10	i2c       	ddc                             	I2C Adapter
+i2c-1	i2c       	rk3x-i2c                        	I2C Adapter
+i2c-6	i2c       	rk3x-i2c                        	I2C Adapter
+i2c-4	i2c       	rk3x-i2c                        	I2C Adapter
+i2c-2	i2c       	rk3x-i2c                        	I2C Adapter
+i2c-9	i2c       	ddc                             	I2C Adapter
+i2c-5	i2c       	rk3x-i2c                        	I2C Adapter

@@ -1,0 +1,28 @@
+﻿ 0 [rockchiphdmi0  ]: rockchip-hdmi0 - rockchip-hdmi0
+                      rockchip-hdmi0
+ 1 [rockchiphdmi1  ]: rockchip-hdmi1 - rockchip-hdmi1
+                      rockchip-hdmi1
+ 2 [rockchipes8316c]: rockchip-es8316 - rockchip-es8316-codec
+                      rockchip-es8316-codec
+ 3 [rockchiphdmiin ]: rockchip_hdmiin - rockchip,hdmiin
+                      rockchip,hdmiin
+ 4 [lt6911hdmiin   ]: lt6911_hdmiin - lt6911,hdmiin
+                      lt6911,hdmiin
+  2: [ 0- 0]: digital audio playback
+  3: [ 0]   : control
+  4: [ 1- 0]: digital audio playback
+  5: [ 1]   : control
+  6: [ 2- 0]: digital audio playback
+  7: [ 2- 0]: digital audio capture
+  8: [ 2]   : control
+  9: [ 3- 0]: digital audio capture
+ 10: [ 3]   : control
+ 11: [ 4- 0]: digital audio playback
+ 12: [ 4- 0]: digital audio capture
+ 13: [ 4]   : control
+ 33:        : timer
+00-00: rockchip-hdmi0 i2s-hifi-0 : rockchip-hdmi0 i2s-hifi-0 : playback 1
+01-00: rockchip-hdmi1 i2s-hifi-0 : rockchip-hdmi1 i2s-hifi-0 : playback 1
+02-00: dailink-multicodecs ES8316 HiFi-0 : dailink-multicodecs ES8316 HiFi-0 : playback 1 : capture 1
+03-00: fddf8000.i2s-dummy_codec hdmiin-dc-0 : fddf8000.i2s-dummy_codec hdmiin-dc-0 : capture 1
+04-00: fe4a0000.i2s-dummy_codec lt_6911-hdmiin-dc-0 : fe4a0000.i2s-dummy_codec lt_6911-hdmiin-dc-0 : playback 1 : capture 1

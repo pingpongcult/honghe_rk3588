@@ -1,0 +1,13 @@
+[Unit]
+Description=HongHe serial console and boot diagnostics
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/honghe-boot-status
+RemainAfterExit=yes
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target
