@@ -3,10 +3,13 @@ param(
     [string]$OutputDir,
     [string]$Config = "$PSScriptRoot/configs/fnnas/build.json",
     [switch]$NoDownload,
-    [switch]$FetchOnly
+    [switch]$FetchOnly,
+    [ValidateSet('raw', 'gzip')]
+    [string]$Transfer = 'raw'
 )
 $ErrorActionPreference = 'Stop'
 $taskBuildArgs = @("$PSScriptRoot/builds/fnnas/src/onekey_build.py", '--distro', 'fnnas', '--version', $Version, '--config', $Config)
+$taskBuildArgs += @('--transfer', $Transfer)
 if ($OutputDir) { $taskBuildArgs += @('--output-dir', $OutputDir) }
 if ($NoDownload) { $taskBuildArgs += '--no-download' }
 if ($FetchOnly) { $taskBuildArgs += '--fetch-only' }

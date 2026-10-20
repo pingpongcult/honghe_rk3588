@@ -15,6 +15,46 @@ import time
 import paramiko
 
 
+def download_raw(client, remote, temporary, size, expected):
+    """Stream raw bytes over SSH, avoiding SFTP request pacing and gzip CPU time."""
+    temporary = Path(temporary)
+    reclaim = temporary.stat().st_size if temporary.exists() else 0
+    if shutil.disk_usage(temporary.parent).free + reclaim < size + 64 * 1024**2:
+        raise RuntimeError('Insufficient space for the raw image download')
+    started = time.monotonic()
+    channel = client.get_transport().open_session(window_size=16 * 1024**2,
+                                                   max_packet_size=256 * 1024, timeout=30)
+    channel.settimeout(120)
+    received = 0; last_progress = -1
+    try:
+        channel.exec_command('exec cat -- ' + shlex.quote(remote))
+        with channel.makefile('rb', 1024**2) as source, temporary.open('wb') as target:
+            while data := source.read(1024**2):
+                received += len(data)
+                if received > size: raise RuntimeError('Remote image grew during download')
+                target.write(data)
+                progress = int(received * 100 / size)
+                if progress // 10 > last_progress:
+                    last_progress = progress // 10
+                    print('Raw download %d%%' % progress, flush=True)
+        errors = channel.makefile_stderr('rb').read().decode('utf-8', 'replace')
+        if channel.recv_exit_status(): raise RuntimeError('Raw transfer failed: ' + errors)
+    finally:
+        channel.close()
+    elapsed = time.monotonic() - started
+    if received != size: raise RuntimeError(f'Truncated image: {received} of {size} bytes')
+    verify_started = time.monotonic()
+    with temporary.open('rb') as stream: actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if actual != expected: raise RuntimeError('Downloaded raw image hash mismatch')
+    report = {'mode': 'raw-ssh', 'bytes': received, 'transfer_seconds': elapsed,
+              'transfer_MB_per_second': received / elapsed / 1000000,
+              'sha256_seconds': time.monotonic() - verify_started,
+              'compression_seconds': 0, 'decompression_seconds': 0, 'sha256': actual}
+    print('Raw transfer %.2fs, %.1f MB/s; SHA256 %.2fs' %
+          (elapsed, report['transfer_MB_per_second'], report['sha256_seconds']), flush=True)
+    return report
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     root = Path(__file__).resolve().parents[3]
@@ -25,6 +65,8 @@ def main():
     parser.add_argument('--no-download', action='store_true')
     parser.add_argument('--output-dir', help='Local artifact directory; choose a disk with enough free space')
     parser.add_argument('--fetch-only', action='store_true', help='Download an existing successful build without rebuilding')
+    parser.add_argument('--transfer', choices=['raw', 'gzip'], default='raw',
+                        help='Raw SSH stream by default; gzip is optional for slower links')
     args = parser.parse_args()
     cfg = json.loads(Path(args.config).read_text(encoding='utf-8-sig'))
     if cfg.get('pipeline') != 'fnnas-experimental':
@@ -38,7 +80,7 @@ def main():
     remote = run + '/assets'
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect(cfg['host'], username=cfg['user'], password=password, timeout=15)
+    client.connect(cfg['host'], username=cfg['user'], password=password, timeout=15, look_for_keys=False, allow_agent=False, compress=False)
     client.get_transport().channel_timeout = 30
     client.get_transport().set_keepalive(20)
     local = Path(args.output_dir).resolve() if args.output_dir else root / 'output/fnnas'
@@ -50,9 +92,13 @@ def main():
                 raise RuntimeError(err.read().decode())
             names = ['onekey_build.py', 'adapt_honghe_dtb.py', 'build_ip105_images.sh', 'verify_ip105_images.sh',
                      'honghe-poe-network.sh', 'honghe-poe-network.service',
+                     'honghe-fan-cycle.py', 'honghe-fan-cycle.service', 'fan-cycle.json',
                      'honghe-boot-status.sh', 'honghe-boot-status.service',
                      'honghe-network-display.sh', 'honghe-network-display.service', 'honghe-network-motd.sh',
                      'honghe-audio-init.sh', 'honghe-audio-init.service', 'honghe-record.sh', 'honghe-autodiag.sh']
+            names += ['honghe-boot-observer.sh', 'honghe-boot-observer.service']
+            names += ['install_fnnas_mali.sh', 'honghe-gpu-check.py', 'honghe-mali.sh']
+            names += ['adapt_fnnas_audio.py', 'install_fnnas_audio.sh']
             with client.open_sftp() as sftp:
                 for name in names:
                     # Shell files must retain LF when uploaded from Windows.
@@ -62,10 +108,33 @@ def main():
                     sftp.chmod(remote + '/' + name, 0o755 if name.endswith('.sh') else 0o644)
                 with sftp.file(remote + '/build-config.json', 'w') as f:
                     f.write(json.dumps(cfg, indent=2).encode())
+            if cfg.get('mali_deb'):
+                package = cfg['mali_deb']
+                digest = cfg.get('mali_sha256', '')
+                if len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest):
+                    raise RuntimeError('Mali package needs a pinned SHA256')
+                url = cfg.get('mali_url', '')
+                if not url.startswith('https://'):
+                    raise RuntimeError('Mali package source must use HTTPS')
+                # Cache only a complete verified download; never execute package scripts.
+                cache_script = 'set -eu\np=' + shlex.quote(package) + '\n'
+                cache_script += 'if [ ! -s "$p" ]; then\nmkdir -p "$(dirname "$p")"\n'
+                cache_script += 't=$(mktemp "${p}.part.XXXXXX")\ntrap \'rm -f -- "$t"\' EXIT\n'
+                cache_script += 'curl --fail --location --retry 3 --connect-timeout 20 ' + shlex.quote(url) + ' -o "$t"\n'
+                cache_script += 'test "$(sha256sum "$t" | cut -d\' \' -f1)" = ' + shlex.quote(digest) + '\nmv "$t" "$p"\nfi\n'
+                cache_script += 'test "$(sha256sum "$p" | cut -d\' \' -f1)" = ' + shlex.quote(digest)
+                _, cache_out, cache_err = client.exec_command('bash -c ' + shlex.quote(cache_script))
+                cache_errors = cache_err.read().decode('utf-8', 'replace')
+                if cache_out.channel.recv_exit_status():
+                    raise RuntimeError('Mali cache verification failed: ' + cache_errors)
             env = {'DISTRO': args.distro, 'VERSION': args.version, 'OUT': cfg['output_dir'],
                    'BACKUP': cfg['backup_dir'], 'STOCK_DTB': cfg['stock_dtb'],
                    'UBUNTU_BASE': cfg['ubuntu_base'], 'FN_BASE': cfg['fnnas_base'],
                    'DATA_UUID': cfg.get('data_uuid', ''),
+                   'FN_MALI_DEB': cfg.get('mali_deb', ''),
+                   'FN_MALI_SHA256': cfg.get('mali_sha256', ''),
+                   'FN_DISABLE_PLYMOUTH': '1' if cfg.get('fnnas_disable_plymouth', False) else '0',
+                   'FN_ANALOG_AUDIO': '1' if cfg.get('fnnas_analog_audio', False) else '0',
                    'FN_BOOT_EXTRA_ARGS': cfg.get('fnnas_boot_extra_args', ''),
                    'FN_EARLY_CONSOLE_ONLY': '1' if cfg.get('fnnas_early_console_only', False) else '0',
                    'FN_HEADLESS': '1' if cfg.get('fnnas_headless', False) else '0',
@@ -73,8 +142,11 @@ def main():
                    'FN_DISABLE_USBDP_PHY': '1' if cfg.get('fnnas_disable_usbdp_phy', False) else '0',
                    'FN_DISABLE_DWC3': '1' if cfg.get('fnnas_disable_dwc3', False) else '0',
                    'FN_DISABLE_GMAC': '1' if cfg.get('fnnas_disable_gmac', False) else '0',
+                   'FN_DISABLE_GPU': '1' if cfg.get('fnnas_disable_gpu', False) else '0',
                    'FN_RESCUE_SHELL': '1' if cfg.get('fnnas_rescue_shell', False) else '0',
                    'FN_AUTO_DIAG': '1' if cfg.get('fnnas_auto_diag', False) else '0',
+                   'FN_BOOT_OBSERVER': '1' if cfg.get('fnnas_boot_observer', False) else '0',
+                   'FN_DIAG_NO_PLYMOUTH': '1' if cfg.get('fnnas_diag_no_plymouth', False) else '0',
                    'INSTALL_MEDIA_TOOLS': '1' if cfg.get('install_media_tools', False) else '0'}
             command = 'sudo -S -p "" env ' + ' '.join(shlex.quote(k + '=' + v) for k, v in env.items()) + ' bash ' + shlex.quote(remote + '/build_ip105_images.sh')
             stdin, stdout, _ = client.exec_command(command + ' 2>&1')
@@ -110,8 +182,15 @@ def main():
                         incomplete = destination.with_name(destination.name + '.incomplete-' + datetime.datetime.now().strftime('%H%M%S'))
                         destination.rename(incomplete)
                         print('Preserved incomplete download: ' + incomplete.name, flush=True)
-                    # Compress zero-filled free space for transfer; the final raw
-                    # image must match the original server-side SHA-256.
+                    if args.transfer == 'raw':
+                        temporary = destination.with_name(destination.name + '.part')
+                        print('Direct raw SSH download: ' + destination.name, flush=True)
+                        report = download_raw(client, image, temporary, sftp.stat(image).st_size, expected)
+                        temporary.replace(destination)
+                        (local / ('transfer-' + args.version + '.json')).write_text(json.dumps(report, indent=2), encoding='utf-8')
+                        print('SHA256 verified: ' + expected, flush=True)
+                        continue
+                    # Optional gzip transfer for links where reducing bytes helps.
                     cache = runs + '/download-cache'
                     packed = cache + '/' + Path(image).name + '.gz'
                     command = 'mkdir -p ' + shlex.quote(cache) + ' && (test -s ' + shlex.quote(packed) + ' || (gzip -1 -c ' + shlex.quote(image) + ' > ' + shlex.quote(packed + '.tmp') + ' && mv ' + shlex.quote(packed + '.tmp') + ' ' + shlex.quote(packed) + '))'

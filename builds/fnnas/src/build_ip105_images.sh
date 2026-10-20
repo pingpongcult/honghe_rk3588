@@ -24,7 +24,7 @@ WORK=$(mktemp -d "$OUT/.build-$VERSION-XXXXXX")
 uloop=; floop=; built=()
 cleanup() {
  local path
- for path in "$WORK/mnt-ubuntu/proc" "$WORK/mnt-ubuntu/dev" "$WORK/mnt-fn-source" "$WORK/mnt-fn-boot" "$WORK/mnt-fn-root" "$WORK/mnt-ubuntu"; do
+ for path in "$WORK/mnt-ubuntu/proc" "$WORK/mnt-ubuntu/dev" "$WORK/mnt-fn-root/proc" "$WORK/mnt-fn-root/dev" "$WORK/mnt-fn-source" "$WORK/mnt-fn-boot" "$WORK/mnt-fn-root" "$WORK/mnt-ubuntu"; do
   if mountpoint -q "$path"; then umount "$path" || return; fi
  done
  [ -z "$uloop" ] || losetup -d "$uloop"
@@ -132,6 +132,12 @@ EOF
     ln -sfn ../honghe-poe-network.service "$root/etc/systemd/system/multi-user.target.wants/honghe-poe-network.service"
     ln -sfn /lib/systemd/system/NetworkManager.service "$root/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
     mkdir -p "$root/etc/systemd/system/getty.target.wants"
+    # The supplied rootfs enables an ARM PL011 console absent on this RK3588.
+    for link in "$root/etc/systemd/system/"*.wants/{serial-getty,getty}@ttyAMA0.service; do
+        [ ! -L "$link" ] || rm "$link"
+    done
+    ln -sfn /dev/null "$root/etc/systemd/system/serial-getty@ttyAMA0.service"
+    ln -sfn /dev/null "$root/etc/systemd/system/getty@ttyAMA0.service"
     ln -sfn /lib/systemd/system/serial-getty@.service "$root/etc/systemd/system/getty.target.wants/serial-getty@ttyS2.service"
     mkdir -p "$root/etc/systemd/system/serial-getty@ttyS2.service.d"
     cat > "$root/etc/systemd/system/serial-getty@ttyS2.service.d/baud.conf" <<'EOF'
@@ -139,11 +145,11 @@ EOF
 ExecStart=
 ExecStart=-/sbin/agetty --noclear -L %I 1500000 vt100
 EOF
-    if [ "$driver" = r8168 ]; then
-        install -D -m 755 "$ASSETS/honghe-boot-status.sh" "$root/usr/local/sbin/honghe-boot-status"
-        install -D -m 644 "$ASSETS/honghe-boot-status.service" "$root/etc/systemd/system/honghe-boot-status.service"
-        ln -sfn ../honghe-boot-status.service "$root/etc/systemd/system/multi-user.target.wants/honghe-boot-status.service"
-        rm -f "$root/etc/systemd/system/getty.target.wants/serial-getty@ttyFIQ0.service"
+    if [ -f "$ASSETS/honghe-fan-cycle.py" ] && [ -f "$ASSETS/fan-cycle.json" ]; then
+        install -D -m 755 "$ASSETS/honghe-fan-cycle.py" "$root/usr/local/sbin/honghe-fan-cycle"
+        install -D -m 644 "$ASSETS/fan-cycle.json" "$root/etc/honghe/fan-cycle.json"
+        install -D -m 644 "$ASSETS/honghe-fan-cycle.service" "$root/etc/systemd/system/honghe-fan-cycle.service"
+        ln -sfn ../honghe-fan-cycle.service "$root/etc/systemd/system/multi-user.target.wants/honghe-fan-cycle.service"
     fi
     printf 'HongHe RK3588: POE active-backup bond0, IPv4 DHCP; address displayed on HDMI and serial\n' > "$root/etc/honghe-image-info"
 }
@@ -173,12 +179,14 @@ setenv ramdisk_addr_r 0x0a200000
 setenv bootargs "root=$rootarg rootfstype=$fstype rw rootwait $consoleargs earlycon=uart8250,mmio32,0xfeb50000 irqchip.gicv3_pseudo_nmi=0 net.ifnames=0 loglevel=4 no_console_suspend $panicargs $cpuargs"
 echo "HongHe RK3588: booting $kernel, POE bond uses DHCP"
 if load \${devtype} \${devnum}:1 \${kernel_addr_r} \${prefix}$kernel; then
-  if load \${devtype} \${devnum}:1 \${ramdisk_addr_r} \${prefix}$initrd; then
-    if load \${devtype} \${devnum}:1 \${fdt_addr_r} \${prefix}dtb/rockchip/rk3588-honghe-e088.dtb; then
-      fdt addr \${fdt_addr_r}
-      fdt resize 65536
-      booti \${kernel_addr_r} \${ramdisk_addr_r} \${fdt_addr_r}
-    fi
+  initrd_param="-"
+  if [ -n "$initrd" ] && load \${devtype} \${devnum}:1 \${ramdisk_addr_r} \${prefix}$initrd; then
+    initrd_param="\${ramdisk_addr_r}"
+  fi
+  if load \${devtype} \${devnum}:1 \${fdt_addr_r} \${prefix}dtb/rockchip/rk3588-honghe-e088.dtb; then
+    fdt addr \${fdt_addr_r}
+    fdt resize 65536
+    booti \${kernel_addr_r} \${initrd_param} \${fdt_addr_r}
   fi
 fi
 echo "HongHe boot failed: check kernel/initrd/DTB paths above"
@@ -187,6 +195,10 @@ EOF
     mkdir -p "$boot/extlinux"
     local prefix='/'
     if [ "$fstype" = ext4 ]; then prefix=/boot/; fi
+    local initrd_entry=""
+    if [ -n "$initrd" ]; then
+        initrd_entry="    initrd $prefix$initrd"
+    fi
     cat > "$boot/extlinux/extlinux.conf" <<EOF
 default HongHe-DHCP
 timeout 30
@@ -194,7 +206,7 @@ timeout 30
 label HongHe-DHCP
     menu label HongHe RK3588 DHCP
     kernel $prefix$kernel
-    initrd $prefix$initrd
+$initrd_entry
     fdt ${prefix}dtb/rockchip/rk3588-honghe-e088.dtb
     append root=$rootarg rootfstype=$fstype rw rootwait $consoleargs earlycon=uart8250,mmio32,0xfeb50000 irqchip.gicv3_pseudo_nmi=0 net.ifnames=0 loglevel=4 no_console_suspend $panicargs $cpuargs
 EOF
@@ -240,11 +252,22 @@ if [ "$DISTRO" != ubuntu ]; then
  prepare_fn
 echo 'Adapting FnNAS using matching 6.18 kernel and module set'
 fnboot="$WORK/mnt-fn-boot"
-# The copied official boot partition already contains its matching kernel,
-# initrd and DTBs. Read from the copy; do not remount the original source image.
-for file in vmlinuz-6.18.18-trim config-6.18.18-trim uInitrd dtb/rockchip/rk3588-orangepi-5-plus.dtb; do test -s "$fnboot/$file"; done
+fn_kernel=$(basename $(find "$fnboot" -maxdepth 1 -name "vmlinuz*" | head -n 1))
+fn_initrd=""
+if [ -f "$fnboot/uInitrd" ]; then
+    fn_initrd="uInitrd"
+elif [ -f "$fnboot/initrd.img" ]; then
+    fn_initrd="initrd.img"
+fi
+echo "Detected FnNAS kernel: $fn_kernel, initrd: ${fn_initrd:-none}"
+test -s "$fnboot/$fn_kernel"
+test -s "$fnboot/dtb/rockchip/rk3588-orangepi-5-plus.dtb"
 mkdir -p "$fnboot/dtb/rockchip"
 python3 "$ASSETS/adapt_honghe_dtb.py" --base "$fnboot/dtb/rockchip/rk3588-orangepi-5-plus.dtb" --stock "$STOCK_DTB" --flavor fnnas-6.18 --out "$fnboot/dtb/rockchip/rk3588-honghe-e088.dtb"
+if [ "${FN_ANALOG_AUDIO:-0}" = 1 ]; then
+    python3 "$ASSETS/adapt_fnnas_audio.py" --base "$fnboot/dtb/rockchip/rk3588-honghe-e088.dtb" --stock "$STOCK_DTB" --out "$fnboot/dtb/rockchip/rk3588-honghe-e088.dtb"
+    bash "$ASSETS/install_fnnas_audio.sh" "$WORK/mnt-fn-root"
+fi
 if [ "${FN_EARLY_CONSOLE_ONLY:-0}" = 1 ]; then
     # Diagnostic only: isolate late UART2 setup while retaining polled earlycon.
     fdtput -t s "$fnboot/dtb/rockchip/rk3588-honghe-e088.dtb" /serial@feb50000 status disabled
@@ -288,7 +311,15 @@ if [ "${FN_HEADLESS:-0}" = 1 ]; then
     done
     fdtput -t s "$fnboot/dtb/rockchip/rk3588-honghe-e088.dtb" /chosen honghe,display-mode headless
 fi
+if [ "${FN_DISABLE_GPU:-0}" = 1 ]; then
+    # Isolate the Mali 3D core without disabling the VOP/HDMI scanout path.
+    fdtput -t s "$fnboot/dtb/rockchip/rk3588-honghe-e088.dtb" /gpu@fb000000 status disabled
+    fdtput -t s "$fnboot/dtb/rockchip/rk3588-honghe-e088.dtb" /chosen honghe,gpu-mode disabled-for-diagnosis
+fi
 install_network "$WORK/mnt-fn-root" r8169
+# The donor userspace fan launcher expects a board.json fan array. HongHe uses
+# its DT thermal cooling device plus the independently maintained cycle service.
+ln -sfn /dev/null "$WORK/mnt-fn-root/etc/systemd/system/pwm-fancontrol.service"
 if [ "${FN_AUTO_DIAG:-0}" = 1 ]; then
     [ "${FN_RESCUE_SHELL:-0}" = 1 ] || { echo 'Automatic diagnostics require rescue serial console' >&2; exit 2; }
     command -v unmkinitramfs >/dev/null
@@ -322,9 +353,52 @@ fi
 uuid=$(blkid -s UUID -o value "${floop}p2")
 bootuuid=$(blkid -s UUID -o value "${floop}p1")
 printf 'UUID=%s / btrfs defaults,noatime 0 0\nUUID=%s /boot ext4 defaults,noatime 0 2\ntmpfs /tmp tmpfs defaults,nosuid 0 0\n' "$uuid" "$bootuuid" > "$WORK/mnt-fn-root/etc/fstab"
-boot_script "$fnboot" vmlinuz-6.18.18-trim uInitrd "UUID=$uuid" btrfs "${FN_BOOT_EXTRA_ARGS:-}"
+fn_rootarg="UUID=$uuid"
+if [ -z "$fn_initrd" ]; then
+    # Without initramfs the kernel resolves PARTUUID, not filesystem UUID.
+    # All drivers needed to mount eMMC/Btrfs must therefore be built in.
+    kernel_release=$(basename "$(readlink -f "$fnboot/$fn_kernel")")
+    kernel_release=${kernel_release#vmlinuz-}
+    kernel_config="$fnboot/config-$kernel_release"
+    for option in CONFIG_MMC CONFIG_MMC_BLOCK CONFIG_MMC_SDHCI CONFIG_MMC_SDHCI_OF_DWCMSHC CONFIG_BTRFS_FS; do
+        grep -qx "$option=y" "$kernel_config" || { echo "No initramfs and $option is not built in" >&2; exit 2; }
+    done
+    # fnOS initialization can rewrite GPT IDs. With no initramfs, a fixed
+    # PARTUUID then leaves the next boot waiting forever. This image targets
+    # onboard eMMC; require its native mmc0 alias and use the block device.
+    test "$(fdtget "$fnboot/dtb/rockchip/rk3588-honghe-e088.dtb" /aliases mmc0)" = /mmc@fe2e0000
+    fn_rootarg=/dev/mmcblk0p2
+fi
+boot_script "$fnboot" "$fn_kernel" "$fn_initrd" "$fn_rootarg" btrfs "${FN_BOOT_EXTRA_ARGS:-}"
+if [ "${FN_BOOT_OBSERVER:-0}" = 1 ]; then
+    install -D -m 755 "$ASSETS/honghe-boot-observer.sh" "$WORK/mnt-fn-root/usr/local/sbin/honghe-boot-observer"
+    install -D -m 644 "$ASSETS/honghe-boot-observer.service" "$WORK/mnt-fn-root/etc/systemd/system/honghe-boot-observer.service"
+    mkdir -p "$WORK/mnt-fn-root/etc/systemd/system/sysinit.target.wants"
+    ln -sfn ../honghe-boot-observer.service "$WORK/mnt-fn-root/etc/systemd/system/sysinit.target.wants/honghe-boot-observer.service"
+fi
+if [ "${FN_DIAG_NO_PLYMOUTH:-0}" = 1 ] || [ "${FN_DISABLE_PLYMOUTH:-0}" = 1 ]; then
+    # Keep both normal and diagnostic serial consoles free of splash ownership.
+    for unit in "$WORK/mnt-fn-root/"{lib,usr/lib}/systemd/system/plymouth*.service; do
+        [ -f "$unit" ] || continue
+        ln -sfn /dev/null "$WORK/mnt-fn-root/etc/systemd/system/$(basename "$unit")"
+    done
+    printf 'no-plymouth\n' > "$WORK/mnt-fn-root/etc/honghe/console-mode"
+fi
+if [ -n "${FN_MALI_DEB:-}" ]; then
+    bash "$ASSETS/install_fnnas_mali.sh" "$WORK/mnt-fn-root" "$FN_MALI_DEB" "${FN_MALI_SHA256:?Mali package SHA256 required}"
+fi
 # Suppress donor-board GPIO initialization; DTB now owns the measured enable pins.
 printf '{"model":"HiteVision HongHe E088","gpio":[]}\n' > "$fnboot/board.json"
+if [ -f "$fnboot/fnEnv.txt" ]; then
+    cat > "$fnboot/fnEnv.txt" <<EOF
+verbosity=1
+bootlogo=false
+console=both
+extraargs=cma=256M
+fdtfile=rockchip/rk3588-honghe-e088.dtb
+kernelfile=$fn_kernel
+EOF
+fi
 if [ -f "$WORK/mnt-fn-root/etc/rc.local" ]; then
     mv "$WORK/mnt-fn-root/etc/rc.local" "$WORK/mnt-fn-root/etc/rc.local.pre-ip105"
 fi
@@ -369,7 +443,9 @@ inputs=[pathlib.Path(sys.argv[4])]+list(pathlib.Path(sys.argv[5]).glob('*'))
 if sys.argv[2]!='fnnas': inputs.append(pathlib.Path(sys.argv[6]))
 if sys.argv[2]!='ubuntu': inputs.append(pathlib.Path(sys.argv[7]))
 inputs += [pathlib.Path(sys.argv[8])/name for name in ['gpt_loader_16M.img','uboot.img','trust.img']]
-manifest={'distro':sys.argv[2],'data_uuid':sys.argv[3],'inputs':{str(p):digest(p) for p in inputs if p.is_file()},'images':sys.argv[9:],'hardware_validation':'Offline integrity checks passed; complete generated images require on-device boot validation; see IP105_BUILD_REPORT.md for live Ubuntu hardware evidence'}
+config=json.loads((pathlib.Path(sys.argv[5])/'build-config.json').read_text())
+if config.get('mali_deb'): inputs.append(pathlib.Path(config['mali_deb']))
+manifest={'distro':sys.argv[2],'data_uuid':sys.argv[3],'inputs':{str(p):digest(p) for p in inputs if p.is_file()},'images':sys.argv[9:],'hardware_validation':'Offline integrity checks passed; complete generated image requires on-device boot validation. Equivalent live fixes and limits are documented in docs/FnNAS-0701-hardware-restoration.md.'}
 pathlib.Path(sys.argv[1]).write_text(json.dumps(manifest,indent=2)+'\n')
 PY
 chown -R "${SUDO_USER:-root}:${SUDO_USER:-root}" "$OUT"/dts-*"$VERSION" "$OUT/build-$VERSION.json" "$OUT/SHA256SUMS.$VERSION" "${built[@]}"

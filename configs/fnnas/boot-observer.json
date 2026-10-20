@@ -1,0 +1,15 @@
+{
+  "host": "192.168.1.109",
+  "user": "yan",
+  "remote_project": "/data/disk_sea/logcode/honghe_rk3588/project/fnnas-experimental",
+  "output_dir": "/data/disk_sea/logcode/honghe_rk3588/output/fnnas",
+  "backup_dir": "/data/disk_sea/logcode/honghe_rk3588/backup",
+  "stock_dtb": "/data/disk_sea/logcode/honghe_rk3588/dts/fdt.dtb",
+  "ubuntu_base": "/data/disk_sea/logcode/ai_ids/images/Orangepi5plus_1.2.2_ubuntu_jammy_server_linux6.1.99.img",
+  "fnnas_base": "/data/disk_sea/logcode/fnnas/fnnas-arm64/fnos_Mainland-PE_arm_1.2.0701_orangepi-5-plus_2882.img",
+  "data_uuid": "76da69fd-8828-4c8f-8bc5-dd368bfb0fe2",
+  "install_media_tools": true,
+  "pipeline": "fnnas-experimental",
+  "fnnas_boot_observer": true,
+  "fnnas_boot_extra_args": "initcall_debug loglevel=7 systemd.show_status=1 systemd.log_target=console udev.log_level=debug"
+}

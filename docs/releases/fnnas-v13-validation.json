@@ -1,0 +1,77 @@
+{
+  "recorded_at": "2026-10-20",
+  "version": "v13_fnos0701_audio_native_storage_r2",
+  "artifact": {
+    "name": "fnnas_honghe_rk3588_dhcp_v13_fnos0701_audio_native_storage_r2.img",
+    "bytes": 3859808256,
+    "sha256": "d8ac627571d362f8743d26e15166f6321035f945675f99e0bd3f2663a0c39f9e"
+  },
+  "board": "HiteVision HongHe E088 RK3588",
+  "kernel": "6.18.18.c1145-trim",
+  "offline_checks": {
+    "build_verifier": "PASS",
+    "bootloader_readback": "PASS",
+    "btrfs_metadata_readonly": "PASS; not full file-data verification",
+    "ext4_check": "PASS",
+    "primary_and_secondary_gpt_crc": "PASS",
+    "download_length_and_sha256": "PASS",
+    "no_sata_or_data_fstab_dependency": "PASS; inspected final image read-only"
+  },
+  "live_scope": "v11 installed on board, followed by equivalent online DTB/runtime/audio fixes; complete v13 artifact has not been reflashed",
+  "live_results": {
+    "network": "two front PCIe NICs; active-backup bond with DHCP",
+    "usb3": "all three front Host ports 5000M after replug; 16MiB read-only per port",
+    "cpu": "schedutil; A55 1.8GHz, A76 2.4GHz under brief load, frequencies fall afterwards",
+    "mali": "OpenCL 65536-element computation/readback and GLES offscreen readback PASS; retested after reboot",
+    "audio": "48kHz 16-bit stereo playback PASS; user confirmed left and right ears; saved mixer restore PASS",
+    "fan": "PWM response and periodic service observed; NRestarts=0",
+    "storage": "user initialized SATA into FnNAS MD/LVM/Btrfs /vol1; old /data fstab entry removed"
+  },
+  "open_items": [
+    "USB flash drive may enumerate at 480M after warm reboot; replug restores 5000M",
+    "Vulkan remains software llvmpipe",
+    "NPU only driver/load interface observed; EBUSY warnings and actual RKNN inference unverified",
+    "OTG roles and OPS physical USB mapping unverified",
+    "FnNAS HDMI input capture unverified",
+    "microphone input unverified",
+    "uninitialized or absent SATA boot not separately tested; no SATA dependency in final fstab",
+    "full v13 reflash and first boot pending"
+  ],
+  "source_asset_sha256": {
+    "honghe-mali.sh": "335dbf109dea608d22add10b743265068fde8c5650345a7515de0e0d8fce5673",
+    "honghe-fan-cycle.service": "52e41a70317e9e3e6ddbcc050f4248b6c8345e07fb0ad9e1738ef6d97460fe5b",
+    "adapt_honghe_dtb.py": "9a51e3f1628bd6944eaa14b86db371d0773e14c32cbe18691c32bb2e71392f63",
+    "adapt_fnnas_audio.py": "b1ab911ce33180740953e97d40332cefb6ab5dd94cc2c724442b5455bf9af297",
+    "fan-cycle.json": "c9e0e7cbd21bfeba748c4cbd525cb203306fbbb845977d0ce65bbc5e851ec8c4",
+    "install_fnnas_audio.sh": "834d134f3b7629178fa11803b4aac10fd4b6f14a51d0668991a0ffaf6bfbb88d",
+    "honghe-boot-observer.service": "6ef033b98e01e10d87dde96d83be2f4589d0eb9e2bfdf328ecfb2edc26d39da9",
+    "honghe-boot-status.service": "1eef2945d43d5beeb61ea4cf41e36d7c99e9dd697f0754ee944e678f2c6f7a14",
+    "honghe-record.sh": "3aa23ec2c84e67e35630d5c5dc8a79a7fb3bc58bbe935dabe8c5bc6e601c5ec0",
+    "honghe-autodiag.sh": "a2ca1dc977b75659ac4a99b3259c5bdacdb8f863e9a8fc2c0fc43d8e46ac778f",
+    "honghe-gpu-check.py": "1109fb544203dc9e08db5b2ff1d98ae005cbf3f70d5caa650c3cd55326f0b300",
+    "honghe-network-motd.sh": "e517a043d6fa74a664b944de5232b9906945769db61ceb8c26d513b94991de52",
+    "honghe-poe-network.service": "64225cefca2d46530fee22c94e1e096b19c9f178cb5bb175b7e5228c4cc9305b",
+    "verify_ip105_images.sh": "b32f6ef30e1ac99cb6a5ac3545dd00f6846e2b091e71a2d4b032a7b9a63b5a92",
+    "install_fnnas_mali.sh": "3e273b7688c86c148f66c56d11ee2b36e01213e0efd7c36f8661892754848003",
+    "honghe-boot-status.sh": "6f379132d5af4e3bb4aeb37f9bcb7a005815eea6bc7324ba50d8e9974eefd70b",
+    "honghe-network-display.service": "e15400ee4a2b1def8a2356b5efb76f24197a068375b030f6f5bae32470837487",
+    "honghe-boot-observer.sh": "6f6404a4db935a42d9dafcd3fc26956ce70c546e5ffd0cf2472b1011aa25bcc6",
+    "honghe-network-display.sh": "0edaddeb3a2dc07d178afbd3968001a4224a92ee5a120ddd9b3326adcd004440",
+    "honghe-audio-init.service": "f1f624679efaf9badedd6073ff2b7cbd006678fba9f8b0be4f60335fe2347546",
+    "honghe-fan-cycle.py": "405187b15afc7d402c7096d0fab143e36c0b9d46afb28086500773b23ac07e20",
+    "build_ip105_images.sh": "d5ebf18aa761a30cc9425e0baf6eb4d15e582abef37ad54336830c8e01925e40",
+    "build-config.json": "8eb0135197a4c70370ce0cda39d3e9c01de10564dd760cae1dc2b4d95166cd3b",
+    "honghe-audio-init.sh": "58ceaf7e0cf121603ba9f31106ad36ac82c0f7fc06c0ef137145a2ff9f0a51fe",
+    "onekey_build.py": "00d3db30397ae94ddb1cd7db873822824bc6ce46c45811e5229abd4600e955cd",
+    "honghe-poe-network.sh": "716f2f873b582b8c219cd61a9713c38e3f46ce5e559f0757ad123c12a060d7a9"
+  },
+  "input_sha256": {
+    "/data/disk_sea/logcode/honghe_rk3588/dts/fdt.dtb": "b93ee0166771e98f6126a36e23d0eaf0947b7b33e93c132c726e63618c70ee01",
+    "/data/disk_sea/logcode/fnnas/fnnas-arm64/fnos_Mainland-PE_arm_1.2.0701_orangepi-5-plus_2882.img": "b108d4815aca3ab05cee679116a001c955cfdbd42a99ebb66509e8f2dcc897f1",
+    "/data/disk_sea/logcode/honghe_rk3588/backup/gpt_loader_16M.img": "bf67009038d607b1297b7df51602441b60d0e054fc4cbef14b5f265257235dee",
+    "/data/disk_sea/logcode/honghe_rk3588/backup/uboot.img": "86239c8ba2bf55ef9a36784e7af89bd4eb89eb0260f044646f68225986ae2acd",
+    "/data/disk_sea/logcode/honghe_rk3588/backup/trust.img": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+    "/data/disk_sea/logcode/honghe_rk3588/vendor/libmali-g610-x11_1.0.5-2_arm64.deb": "44418282a5aa2ac096d37b2c5ca6e29b1100348fb1c3a4d6c48036f76c5f582f"
+  },
+  "local_raw_evidence": "log/validation (ignored by Git); paths documented in troubleshooting/audio guides"
+}

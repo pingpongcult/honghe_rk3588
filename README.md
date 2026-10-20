@@ -2,10 +2,22 @@
 
 本工程从配套内核的基础镜像生成适配鸿合 E088 的完整 eMMC 镜像，保留原厂签名 Loader、U-Boot 和 Trust，IPv4 地址由 DHCP 自动获取。构建在 `yan@192.168.1.109` 执行，Windows 为上传、下载与校验入口。
 
+## FnNAS 当前版本（2026-10-20）
+
+当前正常构建使用 `configs/fnnas/build.json`，版本 `v13_fnos0701_audio_native_storage_r2`。eMMC启动不依赖SATA UUID：未初始化盘可在系统启动后通过飞牛网页配置；此场景尚未单独实机验收。数据盘由飞牛存储池管理，默认不挂旧的/data。
+
+音频双耳播放、CPU调频、Mali OpenCL/GLES及三个前置USB Host插拔测试已有实机证据；新完整v13镜像仍待重新刷机首启验证。USB盘热重启可回落480M、Vulkan/NPU/OTG/HDMI输入等边界见排查手册，不将历史Ubuntu结果算作FnNAS验收。
+
+- [fnOS移植问题与排查手册](docs/FnNAS-porting-troubleshooting.md)
+- [FnNAS一键构建方法与镜像原理](docs/FnNAS-build-principles.md)
+- [v13产物、输入摘要与验收边界](docs/releases/fnnas-v13-validation.json)
+
 ## 适配与维护文档
 
 - [Ubuntu、FnNAS 与 Armbian 对比](docs/Ubuntu-FnNAS-Armbian-comparison.md)
 - [109 磁盘核对与清理建议](docs/Server-109-disk-audit.md)
+- [FnNAS 原始镜像直传、耗时与校验](docs/FnNAS-image-transfer.md)
+- [FnNAS 0701：CPU/Mali、USB拓扑恢复与eMMC重启定位](docs/FnNAS-0701-hardware-restoration.md)
 - [Armbian 独立构建说明](docs/Armbian-build.md)
 - [Armbian 预装应用、Docker 加速、NTFS 外置盘与软路由](docs/Armbian-default-apps-Docker-and-storage.md)
 - [Ubuntu 与 Armbian：构建方法、源码与 APT、启动和设备树原理](docs/Ubuntu-Armbian-build-methods-and-principles.md)
@@ -36,7 +48,7 @@ Ubuntu 构建前验证 stable-lock.json 中的源码哈希，改动会拒绝构�
 
 FnNAS 自动诊断使用 configs/fnnas/automatic-diagnostics.json，仅用于排查，主动停在 initramfs，不会显示 NAS 登录界面。离线校验通过不代表已完成实机验证。
 
-原共用代码归档于 scripts/archive/shared_build_legacy_20261011；通用远程与差分工具位于 scripts/06_remote_tools。基础镜像和原厂备份只读复用，各次构建生成独立版本，不覆盖已有镜像。SATA 数据通过 UUID 挂载，构建不格式化硬盘。
+原共用代码归档于 scripts/archive/shared_build_legacy_20261011；通用远程与差分工具位于 scripts/06_remote_tools。基础镜像和原厂备份只读复用，各次构建生成独立版本，不覆盖已有镜像。Ubuntu等配置可按UUID挂载SATA；当前FnNAS默认不写数据盘挂载，由飞牛管理存储池。构建不格式化硬盘。
 
 Armbian 是第三条独立实验流水线：`builds/armbian/src`、`configs/armbian/build.json`、`output/armbian`、`dts/armbian`；服务器使用 `project/armbian-experimental`。采用官方 vendor 6.1 分支生成配套内核和 DTB，再适配鸿合并恢复原厂引导。该目标仍需实机验收，不能直接套用 Ubuntu 已验证结果。
 
@@ -171,3 +183,5 @@ v28 关闭 DWC3 后仍在加载 phy_rockchip_usbdp 时停止输出，末尾为 f
 v29 保留 v28 其他设置，额外禁用 /phy@fed80000 和 /phy@fed90000，仍执行同一个 modprobe 测试，用于比较没有启用 PHY 节点时模块加载能否完成。配置为 configs/fnnas/usbdp-phy-isolation.json，普通构建不启用该选项。禁止为测试热解绑或卸载风扇等驱动。
 
 镜像：output/fnnas/fnnas_honghe_rk3588_dhcp_v29_usbdp_phy_isolation.img。通过受 SHA-256 保护的差分传输在本地重建完整镜像，原 v28 文件保留不变。诊断版暂不启用网络、HDMI 和 USB3 功能；独立 USB2 控制器保留，实际功能未进一步验证。
+
+- [FnNAS ES8336模拟音频修复与听音验证](docs/FnNAS-0701-analog-audio.md)

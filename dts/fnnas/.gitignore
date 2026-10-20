@@ -1,0 +1,4 @@
+# Intermediate build snapshots remain local; curate release snapshots explicitly.
+# Existing tracked historical snapshots are retained.
+/dts-*/
+!/dts-fnnas-6.18-v13_fnos0701_audio_native_storage_r2/

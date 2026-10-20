@@ -23,7 +23,22 @@ else
  fnnas=0
 fi
 uuid=$(blkid -s UUID -o value "$rootdev")
-grep -F "root=UUID=$uuid" "$boot/extlinux/extlinux.conf"
+if grep -q 'root=/dev/mmcblk0p2 ' "$boot/extlinux/extlinux.conf"; then
+ test "$fnnas" = 1
+ rootarg=/dev/mmcblk0p2
+ test "$(fdtget "$boot/dtb/rockchip/rk3588-honghe-e088.dtb" /aliases mmc0)" = /mmc@fe2e0000
+elif grep -q 'root=PARTUUID=' "$boot/extlinux/extlinux.conf"; then
+ partuuid=$(blkid -s PARTUUID -o value "$rootdev")
+ test -n "$partuuid"
+ rootarg="PARTUUID=$partuuid"
+else
+ rootarg="UUID=$uuid"
+ if [ "$fnnas" = 1 ]; then
+  grep -Eq '^[[:space:]]+initrd[[:space:]]+/' "$boot/extlinux/extlinux.conf"
+ fi
+fi
+grep -F "root=$rootarg " "$boot/extlinux/extlinux.conf"
+grep -F "root=$rootarg " "$boot/boot.cmd"
 grep -F "UUID=$uuid / " "$work/root/etc/fstab"
 dtb="$boot/dtb/rockchip/rk3588-honghe-e088.dtb"
 pcie3_status=okay
@@ -58,6 +73,16 @@ if [ -s "$boot/Image" ]; then
 fi
 bash -n "$work/root/usr/local/sbin/honghe-poe-network"
 bash -n "$work/root/usr/local/bin/honghe-record"
+if [ -f "$work/root/etc/systemd/system/honghe-boot-observer.service" ]; then
+ sh -n "$work/root/usr/local/sbin/honghe-boot-observer"
+ systemd-analyze --root="$work/root" verify /etc/systemd/system/honghe-boot-observer.service
+ test -L "$work/root/etc/systemd/system/sysinit.target.wants/honghe-boot-observer.service"
+
+fi
+  if [ -f "$work/root/etc/honghe/console-mode" ]; then
+   grep -qx no-plymouth "$work/root/etc/honghe/console-mode"
+   test "$(readlink "$work/root/etc/systemd/system/plymouth-start.service")" = /dev/null
+  fi
 systemd-analyze --root="$work/root" verify /etc/systemd/system/honghe-poe-network.service
 test "$(stat -c %a "$work/root/etc/NetworkManager/system-connections/honghe-poe-bond.nmconnection")" = 600
 grep -Fx 'method=auto' "$work/root/etc/NetworkManager/system-connections/honghe-poe-bond.nmconnection"
@@ -67,6 +92,25 @@ systemd-analyze --root="$work/root" verify /etc/systemd/system/honghe-network-di
 test -x "$work/root/usr/bin/nmcli"
 test -x "$work/root/usr/sbin/NetworkManager"
 if [ "$fnnas" = 1 ]; then
+  if [ -f "$work/root/etc/honghe/mali-runtime.json" ]; then
+    test -s "$work/root/opt/honghe/libmali/libmali.so.1"
+    test -x "$work/root/usr/local/bin/honghe-gpu-check"
+    test -x "$work/root/usr/local/bin/honghe-mali"
+    grep -Fx /opt/honghe/libmali/libmali.so.1 "$work/root/etc/OpenCL/vendors/honghe-mali.icd"
+    python3 -c 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], "exec")' "$work/root/usr/local/bin/honghe-gpu-check"
+    sh -n "$work/root/usr/local/bin/honghe-mali"
+  fi
+  test "$(readlink "$work/root/etc/systemd/system/pwm-fancontrol.service")" = /dev/null
+  [ "$(fdtget "$dtb" /chosen honghe,usb-topology)" = fixed-host-usb2-gadget ]
+  [ "$(fdtget "$dtb" /usb@fc000000 dr_mode)" = host ]
+  [ "$(fdtget "$dtb" /usb@fc000000 maximum-speed)" = super-speed ]
+  [ "$(fdtget "$dtb" /usb@fc400000 dr_mode)" = peripheral ]
+  [ "$(fdtget "$dtb" /usb@fc400000 phy-names)" = usb2-phy ]
+  [ "$(fdtget "$dtb" /usb@fc400000 maximum-speed)" = high-speed ]
+  [ "$(fdtget "$dtb" /phy@fed90000 status)" = disabled ]
+  [ "$(fdtget "$dtb" /usb@fcd00000 status)" = okay ]
+  [ "$(fdtget "$dtb" /phy@fee20000 status)" = okay ]
+  ! fdtget -p "$dtb" /phy@fed80000 | grep -Eq '^(sbu[12]-dc-gpios|mode-switch|orientation-switch)$'
  diag_mode=$(fdtget "$dtb" /chosen honghe,initramfs-mode 2>/dev/null || true)
  if [ "$diag_mode" = rescue-shell ] || [ "$diag_mode" = automatic-diagnostics ]; then
   for bootargs_file in "$boot/extlinux/extlinux.conf" "$boot/boot.cmd"; do
@@ -93,6 +137,24 @@ if [ "$fnnas" = 1 ]; then
  test -d "$work/root/lib/modules/$release"
  grep -Fx 'CONFIG_BTRFS_FS=y' "$boot/config-$release"
  grep -Fx 'CONFIG_SENSORS_PWM_FAN=y' "$boot/config-$release"
+ if fdtget -p "$dtb" /rfkill >/dev/null 2>&1; then
+  [ "$(fdtget "$dtb" /rfkill status)" = disabled ]
+ fi
+ if [ "$(fdtget "$dtb" /chosen honghe,analog-audio 2>/dev/null || true)" = es8316-i2c3-simple-card ]; then
+  [ "$(fdtget "$dtb" /sound status)" = okay ]
+  [ "$(fdtget "$dtb" /sound simple-audio-card,name)" = HongHeES8336 ]
+  [ "$(fdtget "$dtb" /i2c@feab0000/es8316@10 compatible)" = everest,es8316 ]
+  [ "$(fdtget -t u "$dtb" /i2s@fe470000 assigned-clock-rates)" = '12288000 12288000' ]
+  test -x "$work/root/usr/bin/aplay"
+  test -x "$work/root/usr/bin/amixer"
+  bash -n "$work/root/usr/local/sbin/honghe-audio-init"
+  systemd-analyze --root="$work/root" verify /etc/systemd/system/honghe-audio-init.service
+ else
+  [ "$(fdtget "$dtb" /sound status)" = disabled ]
+ fi
+ [ "$(fdtget "$dtb" /i2c@fec90000/audio-codec@11 status)" = disabled ]
+ [ "$(readlink "$work/root/etc/systemd/system/serial-getty@ttyAMA0.service")" = /dev/null ]
+ [ "$(readlink "$work/root/etc/systemd/system/getty@ttyAMA0.service")" = /dev/null ]
  test -s "$work/root/lib/modules/$release/kernel/drivers/net/ethernet/realtek/r8169.ko"
  test -s "$work/root/lib/modules/$release/kernel/drivers/net/bonding/bonding.ko"
  [ "$(fdtget -t u "$dtb" /phy@fee80000 data-lanes)" = '1 1 2 2' ]
@@ -113,6 +175,13 @@ if [ "$fnnas" = 1 ]; then
    [ "$(fdtget "$dtb" "$path" status)" = disabled ]
   done
  fi
+ if [ "$(fdtget "$dtb" /chosen honghe,gpu-mode 2>/dev/null || true)" = disabled-for-diagnosis ]; then
+  [ "$(fdtget "$dtb" /gpu@fb000000 status)" = disabled ]
+  for path in /display-subsystem /vop@fdd90000 /hdmi@fde80000 /hdmi@fdea0000; do
+   fdtget -p "$dtb" "$path" >/dev/null
+   [ "$(fdtget -d okay "$dtb" "$path" status)" = okay ]
+  done
+ fi
  if [ "$(fdtget "$dtb" /chosen honghe,display-mode 2>/dev/null || true)" = headless ]; then
   for path in /display-subsystem /vop@fdd90000 /hdmi@fde80000 /hdmi@fdea0000; do
    [ "$(fdtget "$dtb" "$path" status)" = disabled ]
@@ -123,5 +192,7 @@ if [ "$fnnas" = 1 ]; then
  done
 fi
 dumpimage -l "$boot/boot.scr"
-dumpimage -l "$boot/uInitrd"
+if [ -f "$boot/uInitrd" ]; then
+    dumpimage -l "$boot/uInitrd"
+fi
 echo IMAGE_VERIFY_SUCCESS

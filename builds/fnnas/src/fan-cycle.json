@@ -1,0 +1,7 @@
+{
+  "interval_seconds": 300,
+  "run_seconds": 20,
+  "kick_seconds": 2,
+  "pulse_pwm": 140,
+  "temperature_pwm": [[45000, 80], [55000, 140], [65000, 200], [75000, 255]]
+}

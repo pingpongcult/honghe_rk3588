@@ -1,0 +1,3 @@
+
+# Preserve generated dpkg status evidence verbatim; its native whitespace is data.
+dts/fnnas/**/package-status.txt -text -whitespace

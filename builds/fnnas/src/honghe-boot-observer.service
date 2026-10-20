@@ -1,0 +1,20 @@
+[Unit]
+Description=HongHe early boot diagnostic heartbeat
+DefaultDependencies=no
+Before=systemd-udev-trigger.service systemd-modules-load.service
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=simple
+ExecStart=/bin/sh /usr/local/sbin/honghe-boot-observer
+StandardInput=null
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/ttyS2
+TTYReset=no
+TTYVHangup=no
+TimeoutStopSec=3
+
+[Install]
+WantedBy=sysinit.target
