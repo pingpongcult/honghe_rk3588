@@ -252,7 +252,12 @@ if [ "$DISTRO" != ubuntu ]; then
  prepare_fn
 echo 'Adapting FnNAS using matching 6.18 kernel and module set'
 fnboot="$WORK/mnt-fn-boot"
-fn_kernel=$(basename $(find "$fnboot" -maxdepth 1 -name "vmlinuz*" | head -n 1))
+if [ -f "$fnboot/vmlinuz" ]; then
+    fn_kernel=$(basename "$(readlink -f "$fnboot/vmlinuz")")
+else
+    fn_kernel=$(find "$fnboot" -maxdepth 1 -type f -name 'vmlinuz-*' -printf '%f\n' | sort -V | tail -n 1)
+fi
+kernel_release=${fn_kernel#vmlinuz-}
 fn_initrd=""
 if [ -f "$fnboot/uInitrd" ]; then
     fn_initrd="uInitrd"
@@ -357,8 +362,6 @@ fn_rootarg="UUID=$uuid"
 if [ -z "$fn_initrd" ]; then
     # Without initramfs the kernel resolves PARTUUID, not filesystem UUID.
     # All drivers needed to mount eMMC/Btrfs must therefore be built in.
-    kernel_release=$(basename "$(readlink -f "$fnboot/$fn_kernel")")
-    kernel_release=${kernel_release#vmlinuz-}
     kernel_config="$fnboot/config-$kernel_release"
     for option in CONFIG_MMC CONFIG_MMC_BLOCK CONFIG_MMC_SDHCI CONFIG_MMC_SDHCI_OF_DWCMSHC CONFIG_BTRFS_FS; do
         grep -qx "$option=y" "$kernel_config" || { echo "No initramfs and $option is not built in" >&2; exit 2; }
@@ -369,7 +372,19 @@ if [ -z "$fn_initrd" ]; then
     test "$(fdtget "$fnboot/dtb/rockchip/rk3588-honghe-e088.dtb" /aliases mmc0)" = /mmc@fe2e0000
     fn_rootarg=/dev/mmcblk0p2
 fi
+if [ -n "$fn_initrd" ]; then
+    if [ "$(readlink -f "$fnboot/$fn_initrd")" != "$fnboot/$fn_initrd-$kernel_release" ]; then
+        cp --remove-destination "$fnboot/$fn_initrd" "$fnboot/$fn_initrd-$kernel_release"
+    fi
+    fn_initrd="$fn_initrd-$kernel_release"
+fi
 boot_script "$fnboot" "$fn_kernel" "$fn_initrd" "$fn_rootarg" btrfs "${FN_BOOT_EXTRA_ARGS:-}"
+for tool in python3 mkimage fdtget; do
+    test -x "$WORK/mnt-fn-root/usr/bin/$tool" || { echo "Kernel update hook requires $tool in the image" >&2; exit 2; }
+done
+install -D -m 755 "$ASSETS/zzzz-honghe-boot" "$WORK/mnt-fn-root/etc/kernel/postinst.d/zzzz-honghe-boot"
+# Keep the vendor initramfs hook from appending a directive to this menu.
+sed -i '1i# initrd is managed by the HongHe kernel hook' "$fnboot/extlinux/extlinux.conf"
 if [ "${FN_BOOT_OBSERVER:-0}" = 1 ]; then
     install -D -m 755 "$ASSETS/honghe-boot-observer.sh" "$WORK/mnt-fn-root/usr/local/sbin/honghe-boot-observer"
     install -D -m 644 "$ASSETS/honghe-boot-observer.service" "$WORK/mnt-fn-root/etc/systemd/system/honghe-boot-observer.service"

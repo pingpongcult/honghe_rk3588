@@ -99,6 +99,7 @@ def main():
             names += ['honghe-boot-observer.sh', 'honghe-boot-observer.service']
             names += ['install_fnnas_mali.sh', 'honghe-gpu-check.py', 'honghe-mali.sh']
             names += ['adapt_fnnas_audio.py', 'install_fnnas_audio.sh']
+            names += ['zzzz-honghe-boot']
             with client.open_sftp() as sftp:
                 for name in names:
                     # Shell files must retain LF when uploaded from Windows.

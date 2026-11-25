@@ -1,0 +1,178 @@
+#!/usr/bin/python3
+"""Keep the HongHe U-Boot entries in sync after installing an fnOS kernel."""
+
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+
+ROOT_DRIVERS = (
+    "MMC", "MMC_BLOCK", "MMC_SDHCI", "MMC_SDHCI_OF_DWCMSHC", "BTRFS_FS"
+)
+PRIMARY = "HongHe-DHCP"
+RECOVERY = "HongHe-Recovery"
+
+
+def read_entries(path):
+    entries = {}
+    for line in path.read_text().splitlines():
+        fields = line.split(maxsplit=1)
+        if len(fields) != 2:
+            continue
+        key, value = fields
+        if key == "label":
+            entry = entries.setdefault(value, {})
+        elif key in ("kernel", "fdt", "append", "initrd") and entries:
+            entry[key] = value.strip()
+    return entries
+
+
+def make_entry(boot, modules, release, profile, previous):
+    kernel = f"vmlinuz-{release}"
+    with (boot / kernel).open("rb") as image:
+        image.seek(56)
+        if image.read(4) != b"ARM\x64":
+            raise ValueError(f"{kernel} is not an ARM64 Image")
+    if not (modules / release / "modules.dep").is_file():
+        raise ValueError(f"missing module index for {release}")
+
+    initrd = previous.get("initrd", "").lstrip("/")
+    if not initrd:
+        for name in (f"uInitrd-{release}", f"initrd.img-{release}"):
+            if (boot / name).is_file() and (boot / name).stat().st_size:
+                initrd = name
+                break
+    if initrd:
+        if not re.fullmatch(r"[\w.+-]+", initrd) or not (boot / initrd).is_file() or not (boot / initrd).stat().st_size:
+            raise ValueError(f"invalid initramfs for {release}")
+    else:
+        root = next((arg for arg in profile["append"].split() if arg.startswith("root=")), "")
+        if not root.startswith(("root=/dev/", "root=PARTUUID=", "root=PARTLABEL=")):
+            raise ValueError(f"{release} needs an initramfs for {root}")
+        config = set((boot / f"config-{release}").read_text().splitlines())
+        missing = [driver for driver in ROOT_DRIVERS if f"CONFIG_{driver}=y" not in config]
+        if missing:
+            raise ValueError(f"{release} needs an initramfs for {', '.join(missing)}")
+    return {**profile, "kernel": f"/{kernel}", "initrd": f"/{initrd}" if initrd else ""}
+
+
+def extlinux_entry(label, title, entry):
+    lines = [f"label {label}", f"    menu label {title} ({entry['kernel'][9:]})"]
+    for key in ("kernel", "initrd", "fdt", "append"):
+        if entry[key]:
+            lines.append(f"    {key} {entry[key]}")
+    return "\n".join(lines) + "\n"
+
+
+def script_entry(entry):
+    kernel = entry["kernel"].lstrip("/")
+    dtb = entry["fdt"].lstrip("/")
+    initrd = entry["initrd"].lstrip("/")
+    load = "load ${devtype} ${devnum}:1"
+    lines = [f'echo "HongHe RK3588: booting {kernel}"',
+             f"if {load} ${{kernel_addr_r}} ${{prefix}}{kernel}; then"]
+    if initrd:
+        lines.append(f"  if {load} ${{ramdisk_addr_r}} ${{prefix}}{initrd}; then")
+    ramdisk = "-"
+    if initrd.startswith("uInitrd"):
+        ramdisk = "${ramdisk_addr_r}"
+    elif initrd:
+        ramdisk = "${ramdisk_addr_r}:${filesize}"
+    lines.extend([
+        f'    setenv initrd_param "{ramdisk}"',
+        f"    if {load} ${{fdt_addr_r}} ${{prefix}}{dtb}; then",
+        f'      setenv bootargs "{entry["append"]}"',
+        "      fdt addr ${fdt_addr_r}",
+        "      fdt resize 65536",
+        "      booti ${kernel_addr_r} ${initrd_param} ${fdt_addr_r}",
+        "    fi",
+    ])
+    if initrd:
+        lines.append("  fi")
+    return "\n".join([*lines, "fi", ""])
+
+
+def update_boot(boot, modules, release, running):
+    extlinux = boot / "extlinux/extlinux.conf"
+    entries = read_entries(extlinux)
+    primary = entries[PRIMARY]
+    profile = {key: primary[key] for key in ("fdt", "append")}
+    dtb = profile["fdt"]
+    if dtb != "/dtb/rockchip/rk3588-honghe-e088.dtb":
+        raise ValueError(f"unexpected HongHe device tree: {dtb}")
+    compatible = subprocess.check_output(
+        ["fdtget", boot / dtb.lstrip("/"), "/", "compatible"], text=True
+    ).split()
+    if "honghe,e088" not in compatible:
+        raise ValueError("boot DTB does not describe HongHe E088")
+
+    by_kernel = {entry["kernel"]: entry for entry in entries.values()}
+    candidate = make_entry(boot, modules, release, profile, by_kernel.get(f"/vmlinuz-{release}", {}))
+    fallback = running
+    if fallback == release:
+        fallback = entries.get(RECOVERY, {}).get("kernel", "").removeprefix("/vmlinuz-")
+    recovery = None
+    if fallback:
+        if not re.fullmatch(r"[\w.+-]+-trim", fallback):
+            raise ValueError(f"invalid recovery kernel: {fallback}")
+        recovery = make_entry(boot, modules, fallback, profile, by_kernel.get(f"/vmlinuz-{fallback}", {}))
+
+    # fnOS matches this word before trying to rewrite Tab-indented directives.
+    menu = f"default {PRIMARY}\ntimeout 30\n# initrd is managed by the HongHe kernel hook\n\n"
+    menu += extlinux_entry(PRIMARY, "HongHe RK3588 DHCP", candidate)
+    script = ("setenv kernel_addr_r 0x02080000\nsetenv fdt_addr_r 0x08300000\n"
+              "setenv ramdisk_addr_r 0x0a200000\n") + script_entry(candidate)
+    if recovery:
+        menu += "\n" + extlinux_entry(RECOVERY, "HongHe recovery", recovery)
+        script += script_entry(recovery)
+    script += 'echo "HongHe boot failed: check kernel, initramfs and DTB files"\n'
+
+    with tempfile.TemporaryDirectory(prefix=".honghe-boot-", dir=boot) as directory:
+        stage = Path(directory)
+        (stage / "extlinux.conf").write_text(menu)
+        (stage / "boot.cmd").write_text(script)
+        subprocess.run(["mkimage", "-C", "none", "-A", "arm64", "-T", "script",
+                        "-d", stage / "boot.cmd", stage / "boot.scr"], check=True)
+        outputs = {"boot.cmd": boot / "boot.cmd", "boot.scr": boot / "boot.scr",
+                   "extlinux.conf": extlinux}
+        environment = boot / "fnEnv.txt"
+        if environment.is_file():
+            text = environment.read_text()
+            text = re.sub(r"^(?:kernelfile|initrdfile)=.*\n?", "", text, flags=re.MULTILINE)
+            text += f"\nkernelfile={candidate['kernel'].lstrip('/')}\n"
+            if candidate["initrd"]:
+                text += f"initrdfile={candidate['initrd'].lstrip('/')}\n"
+            (stage / environment.name).write_text(text)
+            outputs[environment.name] = environment
+        for name, destination in outputs.items():
+            (stage / name).replace(destination)
+        os.sync()
+    print(f"HongHe boot target: {release}; recovery: {fallback or 'none'}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("release")
+    parser.add_argument("image", nargs="?")  # Debian kernel postinst passes the image path.
+    parser.add_argument("--boot-dir", type=Path, default=Path("/boot"))
+    parser.add_argument("--modules-dir", type=Path, default=Path("/lib/modules"))
+    parser.add_argument("--running-release", default=os.uname().release)
+    args = parser.parse_args()
+    if not re.fullmatch(r"[\w.+-]+-trim", args.release):
+        return
+    try:
+        if args.boot_dir == Path("/boot") and not os.path.ismount(args.boot_dir):
+            raise ValueError("/boot is not mounted")
+        with (args.boot_dir / ".honghe-boot.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            update_boot(args.boot_dir, args.modules_dir, args.release, args.running_release)
+    except (KeyError, OSError, ValueError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"HongHe boot update failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
