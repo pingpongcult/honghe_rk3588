@@ -131,6 +131,7 @@ def main():
             env = {'DISTRO': args.distro, 'VERSION': args.version, 'OUT': cfg['output_dir'],
                    'BACKUP': cfg['backup_dir'], 'STOCK_DTB': cfg['stock_dtb'],
                    'UBUNTU_BASE': cfg['ubuntu_base'], 'FN_BASE': cfg['fnnas_base'],
+                   'FN_BASE_SHA256': cfg.get('fnnas_base_sha256', ''),
                    'DATA_UUID': cfg.get('data_uuid', ''),
                    'FN_MALI_DEB': cfg.get('mali_deb', ''),
                    'FN_MALI_SHA256': cfg.get('mali_sha256', ''),

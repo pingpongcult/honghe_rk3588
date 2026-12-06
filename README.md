@@ -7,6 +7,7 @@
 ## E088 直刷与救援下载
 
 - [0701 全盘救援镜像](https://github.com/pingpongcult/honghe_rk3588/releases/tag/fnnas-e088-v13-r2-bootrom-20261206) 提供完整 `.img.gz` 和 SHA-256。解压后写入 eMMC 的 LBA `0`，会覆盖原 eMMC 分区和文件。先备份并确认刷写目标。
+- [飞牛 ARM 1.2.1011 全盘适配预发布](https://github.com/pingpongcult/honghe_rk3588/releases/tag/fnnas-e088-v14-arm-1.2.1011) 使用 2026-11-16 官方 Orange Pi 5 Plus 底包和 `6.18.18.c1202-trim`。已完成 E088 适配与离线验证，整盘刷写后的首次启动待上板验证。
 - [实测通信 Loader `rk3588_spl_loader_v1.08.111.bin`](firmware/e088/rk3588_spl_loader_v1.08.111.bin) 用于 Maskrom 临时加载及读写 eMMC，已在三星 30,535,680 扇区 eMMC 上验证。
 - [飞牛 v13 r2 RAM 应急启动包](firmware/e088/e088-fnnas-ram-loader.bin) 用于临时启动盘上已有的飞牛系统。刷机步骤和两类文件的用途见 [刷机指南](FLASH_GUIDE.md) 和 [Loader 清单](firmware/e088/README.md)。
 

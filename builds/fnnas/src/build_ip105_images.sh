@@ -63,6 +63,10 @@ prepare_ubuntu() {
 prepare_fn() {
  command -v btrfstune >/dev/null
  test ! -e "$FN";test -s "$FN_BASE"
+ if [ -n "${FN_BASE_SHA256:-}" ]; then
+  [[ "$FN_BASE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+  printf '%s  %s\n' "$FN_BASE_SHA256" "$FN_BASE" | sha256sum -c -
+ fi
  cp --reflink=auto --sparse=always "$FN_BASE" "$FN"
  sgdisk -G "$FN"
  floop=$(losetup --find --show --partscan "$FN");udevadm settle

@@ -1,0 +1,20 @@
+{
+  "host": "192.168.1.109",
+  "user": "yan",
+  "remote_project": "/data/disk_sea/logcode/honghe_rk3588/project/fnnas-experimental",
+  "output_dir": "/data/disk_sea/logcode/honghe_rk3588/output/fnnas",
+  "backup_dir": "/data/disk_sea/logcode/honghe_rk3588/backup",
+  "stock_dtb": "/data/disk_sea/logcode/honghe_rk3588/dts/fdt.dtb",
+  "ubuntu_base": "/data/disk_sea/logcode/ai_ids/images/Orangepi5plus_1.2.2_ubuntu_jammy_server_linux6.1.99.img",
+  "fnnas_base": "/data/disk_sea/logcode/fnnas/fnnas-arm64/fnos_Mainland-PE_arm_1.2.1011_orangepi-5-plus_3132.img",
+  "fnnas_base_sha256": "482569b18ea43f5f4688a9d49025cb8b6ee2957158ddf7040916a84990792f10",
+  "data_uuid": "",
+  "install_media_tools": true,
+  "pipeline": "fnnas-experimental",
+  "mali_deb": "/data/disk_sea/logcode/honghe_rk3588/vendor/libmali-g610-x11_1.0.5-2_arm64.deb",
+  "mali_sha256": "44418282a5aa2ac096d37b2c5ca6e29b1100348fb1c3a4d6c48036f76c5f582f",
+  "mali_url": "https://ppa.launchpadcontent.net/jjriek/panfork-mesa/ubuntu/pool/main/libm/libmali-dri2to3/libmali-g610-x11_1.0.5-2_arm64.deb",
+  "fnnas_disable_plymouth": true,
+  "fnnas_boot_extra_args": "plymouth.enable=0 rd.plymouth=0",
+  "fnnas_analog_audio": true
+}
