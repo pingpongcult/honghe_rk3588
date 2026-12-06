@@ -1,0 +1,159 @@
+diff --git a/arch/arm/dts/rk3588-generic-u-boot.dtsi b/arch/arm/dts/rk3588-generic-u-boot.dtsi
+index 853ed58c..118f4655 100644
+--- a/arch/arm/dts/rk3588-generic-u-boot.dtsi
++++ b/arch/arm/dts/rk3588-generic-u-boot.dtsi
+@@ -1,3 +1,7 @@
+ // SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+ 
+ #include "rk3588s-u-boot.dtsi"
++
++&uart2m1_xfer {
++	bootph-all;
++};
+diff --git a/arch/arm/dts/rk3588-generic.dts b/arch/arm/dts/rk3588-generic.dts
+index 04144e2a..0187b71a 100644
+--- a/arch/arm/dts/rk3588-generic.dts
++++ b/arch/arm/dts/rk3588-generic.dts
+@@ -7,7 +7,7 @@
+ #include "rk3588s.dtsi"
+ 
+ / {
+-	model = "Generic RK3582/RK3588S/RK3588";
++	model = "Honghe E088 RAM diagnostics";
+ 	compatible = "rockchip,rk3588";
+ 
+ 	aliases {
+@@ -31,12 +31,7 @@
+ };
+ 
+ &sdmmc {
+-	bus-width = <4>;
+-	cap-sd-highspeed;
+-	disable-wp;
+-	no-mmc;
+-	no-sdio;
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &u2phy0 {
+@@ -48,7 +43,7 @@
+ };
+ 
+ &uart2 {
+-	pinctrl-0 = <&uart2m0_xfer>;
++	pinctrl-0 = <&uart2m1_xfer>;
+ 	status = "okay";
+ };
+ 
+diff --git a/arch/arm/mach-rockchip/rk3588/rk3588.c b/arch/arm/mach-rockchip/rk3588/rk3588.c
+index f6979267..a4e07467 100644
+--- a/arch/arm/mach-rockchip/rk3588/rk3588.c
++++ b/arch/arm/mach-rockchip/rk3588/rk3588.c
+@@ -120,35 +120,12 @@ static struct mm_region rk3588_mem_map[] = {
+ 
+ struct mm_region *mem_map = rk3588_mem_map;
+ 
+-/* GPIO0B_IOMUX_SEL_H */
+-enum {
+-	GPIO0B5_SHIFT		= 4,
+-	GPIO0B5_MASK		= GENMASK(7, 4),
+-	GPIO0B5_REFER		= 8,
+-	GPIO0B5_UART2_TX_M0	= 10,
+-
+-	GPIO0B6_SHIFT		= 8,
+-	GPIO0B6_MASK		= GENMASK(11, 8),
+-	GPIO0B6_REFER		= 8,
+-	GPIO0B6_UART2_RX_M0	= 10,
+-};
+-
+ void board_debug_uart_init(void)
+ {
+-	__maybe_unused static struct rk3588_bus_ioc * const bus_ioc = (void *)BUS_IOC_BASE;
+-	static struct rk3588_pmu2_ioc * const pmu2_ioc = (void *)PMU2_IOC_BASE;
+-
+-	/* Refer to BUS_IOC */
+-	rk_clrsetreg(&pmu2_ioc->gpio0b_iomux_sel_h,
+-		     GPIO0B6_MASK | GPIO0B5_MASK,
+-		     GPIO0B6_REFER << GPIO0B6_SHIFT |
+-		     GPIO0B5_REFER << GPIO0B5_SHIFT);
+-
+-	/* UART2_M0 Switch iomux */
+-	rk_clrsetreg(&bus_ioc->gpio0b_iomux_sel_h,
+-		     GPIO0B6_MASK | GPIO0B5_MASK,
+-		     GPIO0B6_UART2_RX_M0 << GPIO0B6_SHIFT |
+-		     GPIO0B5_UART2_TX_M0 << GPIO0B5_SHIFT);
++	static struct rk3588_bus_ioc * const bus_ioc = (void *)BUS_IOC_BASE;
++
++	/* Honghe E088 debug UART2 M1 uses GPIO4_D0 and GPIO4_D1. */
++	rk_clrsetreg(&bus_ioc->gpio4d_iomux_sel_l, GENMASK(7, 0), 0xaa);
+ }
+ 
+ #ifdef CONFIG_XPL_BUILD
+diff --git a/arch/arm/mach-rockchip/spl-boot-order.c b/arch/arm/mach-rockchip/spl-boot-order.c
+index d2dd5e10..d9692208 100644
+--- a/arch/arm/mach-rockchip/spl-boot-order.c
++++ b/arch/arm/mach-rockchip/spl-boot-order.c
+@@ -106,7 +106,8 @@ void board_boot_order(u32 *spl_boot_list)
+ 
+ 	/* Add RAM boot for maskrom mode boot over USB */
+ 	if (BROM_BOOTSOURCE_ID_ADDR && CONFIG_IS_ENABLED(RAM_DEVICE) &&
+-	    read_brom_bootsource_id() == BROM_BOOTSOURCE_USB) {
++	    (read_brom_bootsource_id() == BROM_BOOTSOURCE_USB ||
++	     read_brom_bootsource_id() == BROM_BOOTSOURCE_EMMC)) {
+ 		spl_boot_list[idx++] = BOOT_DEVICE_RAM;
+ 	}
+ 
+diff --git a/common/spl/spl_mmc.c b/common/spl/spl_mmc.c
+index cc16709d..1206dfbf 100644
+--- a/common/spl/spl_mmc.c
++++ b/common/spl/spl_mmc.c
+@@ -382,11 +382,15 @@ int spl_mmc_load(struct spl_image_info *spl_image,
+ 	log_debug("boot_device=%d, mmc_dev=%d\n", bootdev->boot_device,
+ 		  mmc_dev);
+ 	if (!mmc || spl_mmc_get_mmc_devnum(mmc) != mmc_dev) {
++		printf("E088 SPL: find MMC device %d\n", mmc_dev);
+ 		ret = spl_mmc_find_device(&mmc, mmc_dev);
++		printf("E088 SPL: find MMC result %d\n", ret);
+ 		if (ret)
+ 			return ret;
+ 
++		puts("E088 SPL: initializing MMC\n");
+ 		ret = mmc_init(mmc);
++		printf("E088 SPL: MMC init result %d\n", ret);
+ 		if (ret) {
+ 			mmc = NULL;
+ 			printf("spl: mmc init failed with error: %d\n", ret);
+@@ -424,6 +428,7 @@ int spl_mmc_load(struct spl_image_info *spl_image,
+ 		raw_sect = spl_mmc_get_uboot_raw_sector(mmc, raw_sect);
+ 
+ #ifdef CONFIG_SYS_MMCSD_RAW_MODE_U_BOOT_USE_SECTOR
++		printf("E088 SPL: reading FIT at LBA 0x%lx\n", raw_sect + spl_mmc_raw_uboot_offset(part));
+ 		ret = mmc_load_image_raw_sector(spl_image, bootdev, mmc,
+ 						raw_sect +
+ 						spl_mmc_raw_uboot_offset(part));
+diff --git a/drivers/mmc/rockchip_sdhci.c b/drivers/mmc/rockchip_sdhci.c
+index b685da86..ac54676d 100644
+--- a/drivers/mmc/rockchip_sdhci.c
++++ b/drivers/mmc/rockchip_sdhci.c
+@@ -602,6 +602,10 @@ static int rockchip_sdhci_probe(struct udevice *dev)
+ 	struct clk *clk = &priv->emmc_clk;
+ 	int ret;
+ 
++	if (IS_ENABLED(CONFIG_XPL_BUILD)) {
++		cfg->f_max = min(cfg->f_max, 52000000U);
++		printf("E088 SPL: SDHCI probe at max %u Hz\n", cfg->f_max);
++	}
+ 	host->max_clk = cfg->f_max;
+ 	ret = clk_get_by_index(dev, 0, clk);
+ 	if (!ret) {
+@@ -631,6 +635,9 @@ static int rockchip_sdhci_probe(struct udevice *dev)
+ 	ret = sdhci_setup_cfg(cfg, host, cfg->f_max, EMMC_MIN_FREQ);
+ 	if (ret)
+ 		return ret;
++	if (IS_ENABLED(CONFIG_XPL_BUILD))
++		cfg->host_caps &= ~(MMC_CAP(MMC_HS_200) | MMC_CAP(MMC_HS_400) |
++				    MMC_CAP(MMC_HS_400_ES));
+ 
+ 	/*
+ 	 * Disable use of DMA and force use of PIO mode in SPL to fix an issue

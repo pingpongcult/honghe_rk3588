@@ -21,6 +21,8 @@ desktop.ini
 *.img.gz
 *.iso
 *.bin
+!firmware/e088/rk3588_spl_loader_v1.08.111.bin
+!firmware/e088/e088-fnnas-ram-loader.bin
 *.mkv
 *.mp4
 *.avi

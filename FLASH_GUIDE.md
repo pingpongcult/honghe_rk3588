@@ -1,5 +1,17 @@
 # 鸿合 (HongHe) RK3588 固件烧录、实战避坑与飞牛 (FNOS) 部署全指南
 
+## 当前 E088 直刷流程
+
+下载 [GitHub Releases](https://github.com/pingpongcult/honghe_rk3588/releases) 的 E088 镜像和 SHA-256。标为 `14910MiB` 的镜像解压后为 `15,634,268,160` 字节，适用于报告 `30,535,680` 个 512 字节扇区的三星 eMMC。整盘写入会覆盖 eMMC，先做全盘备份。遇到容量或板型差异，先到 QQ 群 **813788753** 核对。
+
+1. 将 E088 进入 Maskrom，连接 OTG 和 CH340。Linux 主机用 `rkdeveloptool ld` 确认只连接一个目标，用 `rkdeveloptool db rk3588_spl_loader_v1.08.111.bin` 临时加载 [实测通信 Loader](firmware/e088/rk3588_spl_loader_v1.08.111.bin)。Windows RKDevTool 使用「高级功能 → Boot → 下载」临时加载；本次实机记录来自 Linux。
+2. `rkdeveloptool rfi` 确认 eMMC 为 SAMSUNG、`30,535,680` 扇区。核对解压后的 `.img` SHA-256，然后用 `rkdeveloptool wl 0 RELEASE.img` 写入。RKDevTool 下载镜像页只选完整 `.img`，LBA 填 `0x00000000`，Loader 写入行保持不勾选。
+3. Linux 下可用 `rkdeveloptool rl 0 30535680 readback.img` 回读整盘并比较 SHA-256。随后拔掉 OTG、断电重上电，从串口确认 `boot.scr`、内核和 DHCP。从日志显示的地址访问飞牛网页。首次启动会生成本机机器 ID，SSH 启动时生成本机主机密钥。
+
+`e088-fnnas-ram-loader.bin` 是盘上已有 v13 r2 时的临时启动包。通信、直刷和 RAM 应急启动的文件清单见 [E088 Loader](firmware/e088/README.md)。以下为历史烧录记录。
+
+> **2026-12-06 E088 冷启动记录**。飞牛 v13 r2 停在 SPL 时，使用 [E088 定点恢复与回读流程](docs/FnNAS-porting-troubleshooting.md#2026-12-06e088-冷启动停在-spl)。完整 raw 镜像、Maskrom 临时 Loader、FIT `uboot.img` 和 Android `boot.img` 分别对应不同操作。Android `boot.img` 曾误写到 `0x4000` 并跨过 `Trust`、覆盖飞牛 `BOOT`。原厂分区还原表仅适用于已核对的原厂 Android GPT。
+
 > **2026-10-11 更新**：最新 v16 镜像使用 DHCP，地址显示于 HDMI 屏幕和调试串口；当前实机为 `192.168.1.7/24`，不能继续假定固定 `.105`。最新完整镜像保存到 `C:\Users\ADMIN\honghe_images\`，文件名含 `dhcp_v16_dhcp`；以下旧镜像路径为历史记录。FnNAS v16 离线校验通过，尚未烧录验证实机启动和 NAS 服务；Ubuntu 音视频实测结果不能直接代表 FnNAS。完整镜像写入会替换 eMMC 系统，保留现有备份。
 
 > **配套工具路径**: `E:\硬件开发\RK3588\windows\RKDevTool_Release_v2.92\RKDevTool.exe`  

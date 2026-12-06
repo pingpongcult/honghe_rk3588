@@ -419,6 +419,7 @@ if [ -f "$WORK/mnt-fn-root/etc/rc.local" ]; then
 fi
 
  install_data_mount "$WORK/mnt-fn-root"
+ bash "$ASSETS/reset_fnnas_image_identity.sh" "$WORK/mnt-fn-root"
  save_dts "$WORK/mnt-fn-boot" fnnas-6.18 "$WORK/mnt-fn-root"
 fi
 sync
@@ -428,7 +429,16 @@ trap - EXIT
 python3 - "$BACKUP" "${built[@]}" <<'PY'
 import pathlib,sys,subprocess,json
 backup=pathlib.Path(sys.argv[1])
-chunks=[(64*512,(backup/'gpt_loader_16M.img').read_bytes()[64*512:16384*512]),(16384*512,(backup/'uboot.img').read_bytes()),(24576*512,(backup/'trust.img').read_bytes())]
+loader=(backup/'gpt_loader_16M.img').read_bytes()
+uboot=(backup/'uboot.img').read_bytes()
+trust=(backup/'trust.img').read_bytes()
+if len(loader)!=16*1024*1024 or loader[64*512:64*512+4]!=b'RKNS':
+ raise SystemExit('Expected the original 16 MiB E088 GPT/IDB backup')
+if len(uboot)!=4*1024*1024 or not uboot.startswith(b'\xd0\x0d\xfe\xed'):
+ raise SystemExit('Expected the original 4 MiB FIT uboot.img; do not use Android boot.img')
+if len(trust)!=4*1024*1024 or trust.startswith((b'ANDROID!', b'\xd0\x0d\xfe\xed')):
+ raise SystemExit('Expected the original 4 MiB Trust slot backup')
+chunks=[(64*512,loader[64*512:16384*512]),(16384*512,uboot),(24576*512,trust)]
 for path in sys.argv[2:]:
  parts=json.loads(subprocess.check_output(['sfdisk','-J',path]))['partitiontable']['partitions']
  first=min(p['start'] for p in parts)*512

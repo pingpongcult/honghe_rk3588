@@ -2,11 +2,25 @@
 
 本工程从配套内核的基础镜像生成适配鸿合 E088 的完整 eMMC 镜像，保留原厂签名 Loader、U-Boot 和 Trust，IPv4 地址由 DHCP 自动获取。构建在 `yan@192.168.1.109` 执行，Windows 为上传、下载与校验入口。
 
+交流与刷机反馈 QQ 群 **813788753**。
+
+## E088 直刷与救援下载
+
+- [0701 全盘救援镜像](https://github.com/pingpongcult/honghe_rk3588/releases/tag/fnnas-e088-v13-r2-bootrom-20261206) 提供完整 `.img.gz` 和 SHA-256。解压后写入 eMMC 的 LBA `0`，会覆盖原 eMMC 分区和文件。先备份并确认刷写目标。
+- [实测通信 Loader `rk3588_spl_loader_v1.08.111.bin`](firmware/e088/rk3588_spl_loader_v1.08.111.bin) 用于 Maskrom 临时加载及读写 eMMC，已在三星 30,535,680 扇区 eMMC 上验证。
+- [飞牛 v13 r2 RAM 应急启动包](firmware/e088/e088-fnnas-ram-loader.bin) 用于临时启动盘上已有的飞牛系统。刷机步骤和两类文件的用途见 [刷机指南](FLASH_GUIDE.md) 和 [Loader 清单](firmware/e088/README.md)。
+
 ## FnNAS 当前版本（2026-10-20）
 
 当前正常构建使用 `configs/fnnas/build.json`，版本 `v13_fnos0701_audio_native_storage_r2`。eMMC启动不依赖SATA UUID：未初始化盘可在系统启动后通过飞牛网页配置；此场景尚未单独实机验收。数据盘由飞牛存储池管理，默认不挂旧的/data。
 
 音频双耳播放、CPU调频、Mali OpenCL/GLES及三个前置USB Host插拔测试已有实机证据；新完整v13镜像仍待重新刷机首启验证。USB盘热重启可回落480M、Vulkan/NPU/OTG/HDMI输入等边界见排查手册，不将历史Ubuntu结果算作FnNAS验收。
+
+### E088 冷启动故障记录（2026-12-06）
+
+飞牛 v13 r2 的网页与 SSH 随 eMMC 冷启动失败而不可达。旧 SPL 停在 `Ram size: f0000000`。修复错位覆盖并回读验证后，停点仍可复现。经 USB Maskrom 临时启动适配后的 U-Boot，已从同一块 eMMC 加载原有飞牛内核和 DTB，进入系统并通过 DHCP 获得 `192.168.1.10`，网页 `5666` 返回 HTTP 200。后续关机是手动触发。
+
+第二版定点修复让 BootROM 预加载 SPL 和 FIT，绕过 SPL 阶段的 MMC 读取。已通过 eMMC 软重启及拔掉 OTG 后的断电冷启动，网页均返回 HTTP 200。修复范围为 LBA `0x40–0x5fff`，附原区回滚文件，主 U-Boot 优先执行系统维护的 `boot.scr`。现场步骤、冷启动验收和防复发规则见 [E088 冷启动故障与恢复](docs/FnNAS-porting-troubleshooting.md#2026-12-06e088-冷启动停在-spl)。
 
 - [fnOS移植问题与排查手册](docs/FnNAS-porting-troubleshooting.md)
 - [FnNAS一键构建方法与镜像原理](docs/FnNAS-build-principles.md)

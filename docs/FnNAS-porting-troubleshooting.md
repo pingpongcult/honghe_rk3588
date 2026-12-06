@@ -1,6 +1,6 @@
 # 鸿合 E088 fnOS 移植问题与排查手册
 
-记录截至2026-10-20。适用本工程的鸿合 HiteVision E088 RK3588、8GiB内存/16GB eMMC。面板标称两路PoE网口；本手册中的链路测试不代表已验收802.3af供电功能。其他RK3588板卡必须重新核对接线。
+记录更新至 2026-12-06。适用本工程的鸿合 HiteVision E088 RK3588、8GiB内存/16GB eMMC。面板标称两路PoE网口；本手册中的链路测试不代表已验收802.3af供电功能。其他RK3588板卡必须重新核对接线。
 
 当前默认配置为 `configs/fnnas/build.json`，交付版本 `v13_fnos0701_audio_native_storage_r2`。这是对飞牛0701 Orange Pi 5 Plus基础镜像的板级适配；并非所有外设都已验收。构建过程见 [构建原理](FnNAS-build-principles.md)。
 
@@ -8,7 +8,7 @@
 
 | 功能 | 已有证据 | 尚未覆盖 |
 | --- | --- | --- |
-| eMMC启动与重启 | 从v11启动、在线修正后多次重启，DHCP/Web/SSH恢复 | v13完整镜像重新烧录首启 |
+| eMMC启动与重启 | v13 r2 经 USB RAM 引导启动，定点修复后软重启和拔掉 OTG 的断电冷启动均恢复 DHCP 与 Web | 更换内核或引导链后的冷启动回归 |
 | 前置两网口 | PCIe RTL8111H，千兆通信；主备bond切换已验收 | 802.3af供电功能与长期吞吐 |
 | USB Host三口 | 同一USB3 U盘逐口5000M，16MiB只读测试 | 长时吞吐、其他设备、冷启动；本U盘热重启可回落480M |
 | CPU调频 | schedutil，A55 1.8GHz/A76 2.4GHz，卸载后回落 | 长期高温压力测试 |
@@ -19,6 +19,44 @@
 | NPU | rknpu 0.9.8绑定、3核负载接口存在，空闲时runtime suspended | RKNN模型真实推理；资源EBUSY警告未闭环 |
 | HDMI | FnNAS显示曾成功创建帧缓冲 | FnNAS HDMI输入采集；Ubuntu的既有成功不能迁移当作FnNAS证据 |
 | OTG/OPS/DB9 | 保留部分控制器配置 | 实体映射、双角色传输及DB9收发验收 |
+
+## 2026-12-06：E088 冷启动停在 SPL
+
+- 错位覆盖已经证实。40 MiB 的原厂 Android `boot.img` 曾从 LBA `0x4000` 写入。修复 Trust、保留区和整个 `BOOT` 后已逐字节回读。此后断电启动仍停在 `SPL v1.14` 的 `Ram size: f0000000`，串口未出现 MMC/FIT/主 U-Boot。原厂 SPL 对照也未到主 U-Boot。具体失效指令尚未定位。
+- Linux 主机 `109` 用 `rkdeveloptool db` 临时加载 `v1.08.111` 后识别三星 eMMC 的 30,535,680 扇区。用户区全盘备份在该主机的 `/data/disk_sea/honghe-e088-emmc-backup.t2Ymhq/emmc.raw`，同目录有 `SHA256SUMS`。抽样回读包括盘头、根分区起点和盘尾。备份的 Btrfs 根分区通过只读结构检查。
+- E088 的 UART2 M1 适配使用 GPIO4_D0/D1、1500000 8N1。以 U-Boot v2026.10、DDR v1.08、BL31 v1.48 构建的 RAM 版本先到主 U-Boot，随后从 eMMC 读取 `vmlinuz-6.18.18.c1145-trim` 和 `rk3588-honghe-e088.dtb`。串口进入 `trim login`，DHCP 为 `192.168.1.10`，80 跳转到 5666，5666 返回 HTTP 200，22 拒绝连接。之后为手动关机，串口记录到 `poweroff.target` 之后又进入旧 SPL 停点。
+- 初次 RAM 启动前，备用 GPT 在原始 v13 r2 镜像末尾 LBA `7538687`，Linux 因实际 eMMC 更大而报告警告。飞牛启动并关机后回读，备用 GPT 已移到物理盘尾 LBA `30535679`，根分区起点不变，结束扇区与分区 GUID 发生变化。主备 GPT 校验通过，内核、DTB、`boot.scr` 和 `extlinux.conf` 哈希没变。修复前应以最新盘面生成回读清单；旧备份仍可用于对照和原区回滚。
+
+### 定点恢复与回滚
+
+替换文件仅覆盖 LBA `0x40–0x5fff`，大小 12,550,144 字节。原区有同尺寸回滚文件。`u-boot-rockchip.bin` 按 LBA `0x40` 放置，标准 FIT 副本在 LBA `0x4000`，包含主 U-Boot、控制 DTB 与 BL31。首版用常规 SPL 读 MMC 的方式加载 FIT，写入和回读均通过。软重启进入新 SPL 后停在 `Trying to boot from MMC1`，断电上电也未观察到主 U-Boot 或网页上线。
+
+第二版在 IDB 的 BootROM 第二阶段镜像中包含 SPL 与 FIT，使 eMMC 路径也先从内存加载 FIT。进入主 U-Boot 后优先读取并执行 `BOOT` 上由系统维护的 `boot.scr`，适配内核更新；只有启动脚本返回时才走 v13 r2 的固定内核和 DTB 路径。升级后仍须验收新内核以及回退入口。
+
+第二版写入后回读通过。GPT 主备表、Trust、保留区和整个 `BOOT` 与写前一致。软重启依次观察到 `Trying to boot from RAM`、FIT 各组件 SHA-256 通过、`Executing script at 0a000000`、`Starting kernel`、`trim login` 与 DHCP。19:45 拔掉 OTG、断电后重新上电，串口再次出现 SPL、`boot.scr` 和 `trim login`。19:47 从 `109` 验证 80 返回 302、5666 返回 200。`Trying to boot from RAM` 是这套 eMMC 引导中 SPL 的 FIT 读取方式，两次启动来源均为 BootROM 读取 eMMC。此构建只包含 BL31，尚未验收依赖 OP-TEE 的功能。
+
+现场修复包在 `output/recovery/e088-v13-r2/bootrom-fit/boot-repair/`，替换文件 SHA-256 为 `9ea1f07b0fe00c57f6a1398367837806a5f816b70d23784c3fa66777cd2db4e9`。`109` 上的现场清单与回读在 `/data/disk_sea/honghe-e088-ramboot.iRHDRO/cold-repair.l3bkwV/`。另留 USB RAM 恢复文件 `output/recovery/e088-v13-r2/e088-fnnas-ram-loader.bin`。使用 [构建脚本](../scripts/05_firmware_pack/build_e088_bootrom.sh) 可在 Linux 从固定 U-Boot 提交、已校验的 rkbin DDR 与 BL31 重新构建 eMMC 产物。重建需要 ARM64 交叉工具链、U-Boot 主机依赖与 Python `pyelftools`。重建产物按自己的 SHA-256 重新验收。
+
+生成工具为 `scripts/05_firmware_pack/prepare_e088_boot_recovery.py`，只处理普通文件。输入是同一块 eMMC 读出的 LBA `0–0xcdfff`、同一次构建的 `u-boot-rockchip.bin`、`idbloader.img` 和 `u-boot.itb`。它校验主 GPT 与分区布局、IDB/FIT 位置和字节一致性。`check … original|replacement` 同时核对修复文件与回滚文件的 SHA-256，比较 GPT、Trust、保留区和整个 `BOOT` 的摘要。
+
+```bash
+rkdeveloptool db rk3588_spl_loader_v1.08.111.bin
+rkdeveloptool rfi
+rkdeveloptool rl 0 843776 preflight.raw
+python3 prepare_e088_boot_recovery.py prepare preflight.raw u-boot-rockchip.bin idbloader.img u-boot.itb plan
+python3 prepare_e088_boot_recovery.py check preflight.raw plan original
+rkdeveloptool wl 64 plan/e088-write-lba-00000040.bin
+rkdeveloptool rl 0 843776 postwrite.raw
+python3 prepare_e088_boot_recovery.py check postwrite.raw plan replacement
+```
+
+执行前确认主机只有一个 Rockchip 目标、型号为 E088、全盘备份已校验、Flash 容量和主 GPT 与该设备记录一致。写后必须从实际 eMMC 回读。断开 OTG 后重上电，从串口依次确认新 SPL、MMC、FIT 校验、主 U-Boot、Linux、根挂载、登录以及 DHCP/Web。关机后再次上电重复验收。冷启动失败时，重新进入 Maskrom，加载临时 Loader，把 `plan/e088-rollback-lba-00000040.bin` 写到同一 LBA `64`，再回读并用 `check … original` 验证。回滚恢复修复前盘面，USB RAM 启动包仍可用于临时启动系统。
+
+### 防止升级后复发
+
+- 发布前保留可用 RAM 启动包和带 SHA-256 的盘面备份。保留明确的板型、启动链版本、内核/DTB 文件、文件角色、LBA、长度与哈希。对系统更新先验证 BOOT 文件引用与板级 DTB，再验证冷启动。通过 Web 的单次临时启动不能替代冷启动验收。
+- 只有验证过目标容量与布局的完整盘镜像才写 LBA `0`。在项目布局，主 U-Boot 用 4 MiB FIT `uboot.img` 写 LBA `0x4000`。Android 的 `boot.img` 只写原厂 Android GPT 标出的 boot 分区。Maskrom 临时 `db` 与永久写入 IDB 是两种操作。混用固件文件是本次已证实的损坏来源之一。
+- 写入尽量只覆盖需要修复的范围。先存原区、写后回读比对、保留冷启动串口。一旦出现原本正常的 `Starting kernel` 以前的停点，先按引导层排查，暂缓在线升级及整盘重写。
 
 ## 先判断系统停在哪一层
 
